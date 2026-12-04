@@ -103,7 +103,8 @@
   .row:active{background:#f4f7f5}
   .row.past{opacity:.55}
   .item:has(.row.pend){border-color:#efd9a3;background:#fffdf7}
-  .r1{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .r1{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;color:var(--muted)}
+  .r1>span{white-space:nowrap}
   .tm2{font-weight:600;color:var(--accent);font-size:13px}
   .row.pend .tm2{color:var(--amber)}
   .sc2{font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 7px}
@@ -152,7 +153,8 @@
   .card .tnote,.card .tnote2{margin-top:6px}
   details.past>summary{cursor:pointer;color:var(--muted);font-size:13px;margin:18px 0 6px}
   @media (max-width:860px){
-    .topbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4;background:var(--side);color:#fff;padding:9px 12px;margin:-16px -16px 12px;min-height:50px}
+    .topbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4;background:var(--side);color:#fff;padding:9px 12px;margin:0 -16px 12px;min-height:50px}
+    main{overflow:visible !important;padding-top:0 !important}
     .topbar button,.topbar .tb-back{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:16px;text-decoration:none;line-height:1.3}
     .topbar .tb-back{font-size:20px;padding:0 10px}
     .topbar b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
@@ -313,6 +315,7 @@
       return Object.assign({}, S, { s, note, files: files.length, last });
     });
     const done = Object.fromEntries(st.map(x => [x.k, x.s==='done'||x.s==='skip']));
+    ['sdtPC','sdtKH'].forEach(k => { const v = String(t[k]||'').trim(); if(/^[1-9]\d{8}$/.test(v)) t[k] = '0' + v; });
     return Object.assign(t, { f, st, done, nhatKy: arr(t.nhatKy), ghiChuText: t.moTa || '', ghiChu: arr(t.ghiChu), suco: /đã xảy ra/i.test(t.suCo||'') });
   }).sort((a,b) => a.stt-b.stt);
   const pcs = [...new Set(tram.map(t => t.pc))].map(pc => {
@@ -435,7 +438,10 @@
   const logView = list => list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép – thêm vào nhat-ky.csv</div>';
   const tel = (s, name, org, lbl) => s ? ` – <a href="#" class="ph" data-l="${lbl||''}" data-n="${esc(name||'')}" data-p="${esc(s)}" data-o="${esc(org||'')}">${esc(s)}</a>` : '';
   const steps = t => t.st.map(x => `<span class="step ${x.s==='done'?'done':x.s==='skip'?'skip':x.s==='part'?'part':''}" title="${esc(x.s==='skip'?'Không thực hiện '+x.note:x.note)}">${x.s==='done'?'✓ ':''}${x.short}</span>`).join(' ');
-  const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span>`;
+  // "Đã xảy ra sự cố ngày 15/10/2026 – pha B" khi có cột Ngày sự cố / Pha TU hỏng
+  const ngaySC = t => { const k = dkey(t.ngaySuCo); return /^\d{4}-\d{2}-\d{2}$/.test(k) ? fmtD(k) : String(t.ngaySuCo||'').trim(); };
+  const sucoText = t => t.suco ? 'Đã xảy ra sự cố' + (ngaySC(t) ? ' ngày ' + ngaySC(t) : '') + (t.phaHong ? ' – pha ' + String(t.phaHong).replace(/^pha\s*/i,'') : '') : (t.suCo||'');
+  const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(sucoText(t))}</span>`;
   const lastNote = t => t.ghiChu.slice().sort((a,b) => String(b.ngay).localeCompare(String(a.ngay)))[0];
   const tramTable = list => '<div class="m-only">' + list.map(t => `<div class="item">${schedCard(t, {pend: PEND_RE.test(t.ghiChuText||'')})}</div>`).join('') + '</div><div class="tblwrap d-only"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
     list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}${lastNote(t) ? `<div class="tnote2">📝 ${esc(fmtD(lastNote(t).ngay))} · ${esc(lastNote(t).tieuDe)}</div>` : ''}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
@@ -469,7 +475,7 @@
     const tm = parseTime(t.thoiGian), ln = lastNote(t);
     const tag = opt.pend ? '<span class="tg pend">Chờ PC xác nhận</span>' : opt.past ? '<span class="tg past">Đã qua</span>' : '';
     return `<a class="row ${opt.pend?'pend':''} ${opt.past?'past':''}" href="#/tram/${t.stt}">
-      <div class="r1"><span class="tm2">${esc(tm.label || '—')}</span><span class="pc2">${esc(t.pc)}</span>${t.suco?'<span class="sc2">Đã sự cố</span>':''}${tag}</div>
+      <div class="r1"><span class="tm2">${esc(tm.label || '—')}</span><span class="pc2">${esc(t.pc)}</span>${t.suco?`<span class="sc2">Đã sự cố${ngaySC(t) ? ' ' + esc(ngaySC(t).replace(/\/\d{4}$/,'')) : ''}</span>`:''}${tag}</div>
       <div class="kh3">${esc(t.khachHang)}</div>
       <div class="r3">${steps(t)}</div>
       ${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}
