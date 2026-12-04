@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nhật ký công việc – Phân tích sự cố TU 22 kV (PTNE)</title>
+<style>
+  :root{
+    --bg:#f4f5f2; --card:#ffffff; --ink:#1d2421; --muted:#66706b; --line:#dfe3df;
+    --accent:#0f6b4f; --accent-soft:#e3f1ea; --warn:#b4231a; --warn-soft:#fbe9e7;
+    --amber:#a56a00; --amber-soft:#fdf1d8; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  a{color:var(--accent)}
+  header{background:#12372c;color:#fff;padding:22px 28px 18px}
+  header h1{margin:0;font-size:21px;font-weight:600;letter-spacing:.2px}
+  header .sub{opacity:.78;margin-top:4px;font-size:13px}
+  main{max-width:1240px;margin:0 auto;padding:20px 22px 60px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:24px;font-weight:600}
+  .stat span{color:var(--muted);font-size:12.5px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .toolbar .sp{flex:1}
+  select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font:inherit}
+  h2{font-size:16px;margin:28px 0 10px;font-weight:600}
+  .pc-group h3{font-size:14px;margin:18px 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .pc-group h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+  .site{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .site-head{display:grid;grid-template-columns:44px 1fr auto;gap:12px;padding:13px 16px;cursor:pointer;align-items:center}
+  .site-head:hover{background:#fafbf9}
+  .no{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:600}
+  .kh{font-weight:600;font-size:14.5px}
+  .meta{color:var(--muted);font-size:12.5px;margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .b-suco{background:var(--warn-soft);color:var(--warn)}
+  .b-ok{background:#eef0ee;color:var(--muted)}
+  .steps{display:flex;gap:6px;align-items:center}
+  .step{font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .step.done{background:var(--accent-soft);border-color:#bfdccd;color:var(--accent);font-weight:600}
+  .chev{transition:transform .15s;color:var(--muted);margin-left:6px}
+  .site.open .chev{transform:rotate(90deg)}
+  .site-body{display:none;border-top:1px solid var(--line);padding:14px 16px 16px;background:#fcfcfb}
+  .site.open .site-body{display:block}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .box h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .box h4 .cnt{font-weight:400;color:var(--muted);font-size:12px}
+  .flist{list-style:none;margin:0;padding:0}
+  .flist li{padding:4px 0;border-bottom:1px dashed #eceeec;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .flist li:last-child{border-bottom:0}
+  .flist .fm{color:var(--muted);font-size:11.5px;white-space:nowrap}
+  .empty{color:#9aa39e;font-size:12.5px;font-style:italic}
+  .hint{color:var(--muted);font-size:11.5px;margin-top:6px;word-break:break-all}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  .gal a{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#eee;border:1px solid var(--line)}
+  .gal img{width:100%;height:100%;object-fit:cover;display:block}
+  .info-grid{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:13px}
+  .info-grid div:nth-child(odd){color:var(--muted)}
+  .log{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--accent-soft)}
+  .log li{position:relative;padding:3px 0 7px 8px;font-size:13px}
+  .log li:before{content:"";position:absolute;left:-18px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .log .t{color:var(--muted);font-size:12px;display:block}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f0f2ef;font-weight:600;font-size:12.5px}
+  .tblwrap{border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
+  tr.het td{background:var(--warn-soft)}
+  tr.sap td{background:var(--amber-soft)}
+  .tag{font-size:11px;font-weight:600;margin-left:6px}
+  .tag.het{color:var(--warn)} .tag.sap{color:var(--amber)}
+  .chung{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .loose{background:#fff;border:1px dashed #cfd5cf;border-radius:12px;padding:11px 14px;margin-bottom:10px}
+  .loose summary{cursor:pointer;font-weight:600;font-size:13px}
+  .note{color:var(--muted);font-size:12px;margin:2px 0 8px}
+  @media (max-width:900px){.chung{grid-template-columns:1fr}.site-head{grid-template-columns:40px 1fr}.site-head .right{grid-column:1/-1}}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+  .nodata{background:var(--amber-soft);border:1px solid #f0d9a8;color:#6b4a00;padding:12px 14px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nhật ký công việc – Khảo sát, thí nghiệm TU 22 kV hiệu MiTEX</h1>
+  <div class="sub">Dự án phân tích sự cố PTNE · ETSC phối hợp các Công ty Điện lực · Cập nhật: <span id="capNhat">—</span></div>
+</header>
+<main><div id="app"></div></main>
+<script src="data.js"></script>
+<script>
+(function(){
+  const D = window.NK_DATA, app = document.getElementById('app');
+  if(!D){ app.innerHTML = '<div class="nodata">Chưa có dữ liệu (data.js).</div>'; return; }
+  document.getElementById('capNhat').textContent = D.capNhat || '—';
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const url = p => p.split('/').map(encodeURIComponent).join('/');
+  const kb = n => n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB';
+  const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
+  const STEPS = [['khaosat','Khảo sát'],['bbks','BBKS & ĐKCT'],['ketqua','Kết quả']];
+  const CAT = { anh:'Ảnh hiện trường', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (mẫu EVNHCMC)', khac:'Tài liệu khác' };
+  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát' };
+
+  const tram = arr(D.tram).map(t => {
+    const f = {anh:[],sodo:[],bbks:[],ketqua:[],khac:[]};
+    arr(t.files).forEach(x => (f[x.cat]||f.khac).push(x));
+    const done = { khaosat: f.anh.length+f.sodo.length>0, bbks: f.bbks.length>0, ketqua: f.ketqua.length>0 };
+    return Object.assign(t, { f, done, nhatKy: arr(t.nhatKy) });
+  });
+  const pcs = [...new Set(tram.map(t => t.pc))];
+  let filterPC = 'all', sortBy = 'stt';
+
+  function fileList(list){
+    return '<ul class="flist">' + list.map(x => `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>';
+  }
+  function filesBox(list){
+    const imgs = list.filter(x=>x.img), other = list.filter(x=>!x.img);
+    return (imgs.length ? '<div class="gal">' + imgs.map(x => `<a href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt=""></a>`).join('') + '</div>' : '')
+         + (other.length ? `<div style="margin-top:${imgs.length?8:0}px">` + fileList(other) + '</div>' : '');
+  }
+  function box(t, cat){
+    const list = t.f[cat];
+    const body = list.length ? filesBox(list)
+      : `<div class="empty">Chưa có file</div><div class="hint">OneDrive: ${esc(t.pcDir)}\\${HINT[cat]}\\${esc(t.dir)}</div>`;
+    return `<div class="box"><h4>${CAT[cat]} <span class="cnt">${list.length}</span></h4>${body}</div>`;
+  }
+  function logHTML(list){
+    return list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép</div>';
+  }
+  const tel = s => s ? ` – <a href="tel:${esc(String(s).replace(/\s/g,''))}">${esc(s)}</a>` : '';
+
+  function siteHTML(t){
+    const suco = /đã xảy ra/i.test(t.suCo||'');
+    const steps = STEPS.map(([k,l]) => `<span class="step ${t.done[k]?'done':''}">${t.done[k]?'✓ ':''}${l}</span>`).join('');
+    const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
+                  ['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChu)]]
+      .filter(r => r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
+    return `<div class="site" data-stt="${t.stt}">
+      <div class="site-head">
+        <div class="no">${esc(t.stt)}</div>
+        <div><div class="kh">${esc(t.khachHang)}</div>
+          <div class="meta"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span><span class="badge ${suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span></div></div>
+        <div class="right steps">${steps}<span class="chev">▶</span></div>
+      </div>
+      <div class="site-body">
+        <div class="cols">
+          <div class="box"><h4>Thông tin</h4><div class="info-grid">${info}</div></div>
+          <div class="box"><h4>Nhật ký <span class="cnt">${t.nhatKy.length} mục</span></h4>${logHTML(t.nhatKy)}</div>
+        </div>
+        <h2 style="margin-top:16px;font-size:14px">1. Khảo sát</h2>
+        <div class="cols">${box(t,'anh')}${box(t,'sodo')}</div>
+        <div class="cols" style="margin-top:14px">${box(t,'bbks')}${box(t,'ketqua')}</div>
+        ${t.f.khac.length ? `<div class="cols" style="margin-top:14px">${box(t,'khac')}</div>` : ''}
+      </div></div>`;
+  }
+
+  function looseHTML(pc){
+    const c = arr(D.chuaPhan).find(x => x.pc === pc); const l = c ? arr(c.files) : [];
+    if(!l.length) return '';
+    const groups = {}; l.forEach(x => (groups[x.cat] = groups[x.cat]||[]).push(x));
+    return `<details class="loose"><summary>Hồ sơ chung của ${esc(pc)} – chưa xếp vào trạm (${l.length} file)</summary>
+      <div class="note">Để file hiện đúng trạm: chuyển vào thư mục con có tên trạm, hoặc đặt tên file có từ khóa của trạm.</div>
+      <div class="cols">${Object.keys(groups).map(k => `<div class="box"><h4>${CAT[k]||k} <span class="cnt">${groups[k].length}</span></h4>${filesBox(groups[k])}</div>`).join('')}</div></details>`;
+  }
+
+  function nameTable(title, list, c1, c2){
+    list = arr(list);
+    const body = list.length ? '<div class="tblwrap"><table><thead><tr><th>#</th><th>'+c1+'</th><th>'+c2+'</th></tr></thead><tbody>' +
+      list.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>'
+      : '<div class="box"><div class="empty">Chưa có</div></div>';
+    return `<h2>${title}</h2>${body}`;
+  }
+
+  function render(){
+    let list = tram.filter(t => filterPC==='all' || t.pc===filterPC);
+    list.sort((a,b) => sortBy==='ngay' ? String(a.ngay).localeCompare(String(b.ngay)) || a.stt-b.stt : a.stt-b.stt);
+    const opened = new Set([...document.querySelectorAll('.site.open')].map(e => e.dataset.stt));
+    const n = k => tram.filter(t => t.done[k]).length;
+    let html = `<div class="stats">
+      <div class="stat"><b>${tram.length}</b><span>trạm, ${pcs.length} Công ty Điện lực</span></div>
+      <div class="stat"><b style="color:var(--warn)">${tram.filter(t=>/đã xảy ra/i.test(t.suCo||'')).length}</b><span>trạm đã xảy ra sự cố</span></div>
+      <div class="stat"><b>${n('khaosat')}/${tram.length}</b><span>đã có dữ liệu khảo sát</span></div>
+      <div class="stat"><b>${n('bbks')}/${tram.length}</b><span>đã có BBKS / Giấy ĐKCT</span></div>
+      <div class="stat"><b>${n('ketqua')}/${tram.length}</b><span>đã có kết quả khảo sát</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="chip ${filterPC==='all'?'on':''}" data-pc="all">Tất cả</button>
+      ${pcs.map(p => `<button class="chip ${filterPC===p?'on':''}" data-pc="${esc(p)}">${esc(p)}</button>`).join('')}
+      <span class="sp"></span>
+      <label>Sắp xếp <select id="sortSel"><option value="stt">Theo STT</option><option value="ngay" ${sortBy==='ngay'?'selected':''}>Theo ngày làm</option></select></label>
+    </div>`;
+    const chungLog = arr(D.nhatKyChung);
+    if(chungLog.length && filterPC==='all') html += `<div class="box" style="margin-bottom:12px"><h4>Nhật ký chung <span class="cnt">${chungLog.length} mục</span></h4>${logHTML(chungLog)}</div>`;
+
+    if(sortBy==='stt'){
+      html += [...new Set(list.map(t=>t.pc))].map(pc => {
+        const g = list.filter(t=>t.pc===pc), c = g[0];
+        return `<div class="pc-group"><h3>${esc(pc)} <small>· ${esc(c.lienHePC||'')}${c.sdtPC?' – '+esc(c.sdtPC):''}</small></h3>${g.map(siteHTML).join('')}${looseHTML(pc)}</div>`;
+      }).join('');
+    } else html += list.map(siteHTML).join('');
+
+    const ch = D.chung || {}, ns = ch.nhanSu || {}, cols = arr(ns.cols), rows = arr(ns.rows);
+    const nsTbl = rows.length ? '<div class="tblwrap"><table><thead><tr><th>#</th>' + cols.map(c=>`<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map((r,i)=>`<tr><td>${i+1}</td>` + cols.map(c=>`<td>${esc(r[c])}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
+    html += `<div class="chung"><div><h2>Danh sách nhân sự</h2>${nsTbl}${nameTable('Giấy tờ nhân sự ETSC', ch.giayToNS, 'Giấy tờ', 'Thời hạn ghi trên giấy')}</div>
+      <div>${nameTable('Giấy chứng nhận kiểm định / hiệu chuẩn thiết bị', ch.thietBi, 'Thiết bị', 'Ngày ghi trên GCN')}
+      <div class="note" style="margin-top:8px">Bản scan giấy tờ nhân sự và GCN lưu trên OneDrive (Tài liệu ETSC), không đưa lên trang công khai.</div></div></div>
+      <footer>Trang tự cập nhật từ thư mục OneDrive dự án PTNE.</footer>`;
+    app.innerHTML = html;
+    opened.forEach(s => { const e = app.querySelector(`.site[data-stt="${s}"]`); if(e) e.classList.add('open'); });
+    app.querySelectorAll('.chip').forEach(b => b.onclick = () => { filterPC = b.dataset.pc; render(); });
+    app.querySelector('#sortSel').onchange = e => { sortBy = e.target.value; render(); };
+    app.querySelectorAll('.site-head').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+  }
+  render();
+})();
+</script>
+</body>
+</html>
