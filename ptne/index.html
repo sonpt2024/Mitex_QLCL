@@ -64,6 +64,8 @@
   .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
   .gal a{display:block;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#eee;border:1px solid var(--line)}
   .gal img{width:100%;height:100%;object-fit:cover;display:block}
+  .gal a{position:relative}
+  .gal .more{display:none;position:absolute;inset:0;background:rgba(10,20,16,.55);color:#fff;font-size:20px;font-weight:600;align-items:center;justify-content:center}
   .info{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13px}
   .info div:nth-child(odd){color:var(--muted)}
   .log{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--accent-soft)}
@@ -77,6 +79,121 @@
   .tblwrap{border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
   .note{color:var(--muted);font-size:12px;margin-top:8px}
   .menu-btn{display:none}
+  .topbar{display:none}
+  .tabs{display:none}
+  .m-only{display:none}
+  /* ===== Lịch trình làm việc ===== */
+  .sched{max-width:720px}
+  .sheet-ov{position:fixed;inset:0;background:rgba(10,20,16,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+  .sheet-ov.on{display:flex}
+  .sheet{background:#fff;width:100%;max-width:420px;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+  @media (min-width:861px){.sheet-ov{align-items:center}.sheet{border-radius:16px}}
+  .sh-l{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+  .sh-n{font-size:17px;font-weight:600;margin-top:4px}
+  .sh-o{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .sh-p{font-size:22px;font-weight:600;color:var(--accent);margin:10px 0 14px;letter-spacing:.5px}
+  .sh-b{display:flex;gap:8px}
+  .sh-b a,.sh-b button{flex:1;text-align:center;border-radius:10px;padding:11px 6px;font:inherit;font-size:14px;border:1px solid var(--line);background:#f6f8f7;color:var(--ink);text-decoration:none;cursor:pointer}
+  .sh-b a.call{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .day2{display:flex;align-items:baseline;gap:8px;margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--ink)}
+  .day2 em{font-style:normal;font-weight:500;font-size:12px;color:var(--accent)}
+  .day2.past,.day2.past em{color:#9aa39e}
+  .item{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+  .row{display:block;padding:10px 12px 6px;text-decoration:none;color:inherit}
+  .row:active{background:#f4f7f5}
+  .row.past{opacity:.55}
+  .item:has(.row.pend){border-color:#efd9a3;background:#fffdf7}
+  .r1{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .tm2{font-weight:600;color:var(--accent);font-size:13px}
+  .row.pend .tm2{color:var(--amber)}
+  .sc2{font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 7px}
+  .tg{margin-left:auto;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px}
+  .tg.pend{background:var(--amber-soft);color:var(--amber)} .tg.past{background:#eef0ee;color:var(--muted)}
+  .kh3{font-weight:600;font-size:14px;line-height:1.3;margin:2px 0 5px}
+  .r3{display:flex;gap:5px;flex-wrap:wrap}
+  .r3 .step{font-size:11px;padding:1px 6px}
+  .row .tnote,.row .tnote2{margin-top:4px}
+  .acts2{display:flex;border-top:1px solid #eef0ee}
+  .acts2:empty{display:none}
+  .acts2 a{flex:1;text-align:center;padding:8px 4px;font-size:12.5px;text-decoration:none;color:var(--accent)}
+  .acts2 a+a{border-left:1px solid #eef0ee}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 0 14px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .chip b{font-weight:600}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kpis{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;scrollbar-width:none}
+  .kpis::-webkit-scrollbar{display:none}
+  .kpi{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted)}
+  .kpi b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+  .next{background:linear-gradient(135deg,#12372c,#1d5a47);color:#fff;border-radius:14px;padding:16px 16px 14px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .next .lab{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;opacity:.75}
+  .next .when{font-size:20px;font-weight:600;margin:4px 0 2px}
+  .next .who{font-size:14.5px;font-weight:600}
+  .next .meta2{font-size:12.5px;opacity:.85;margin-top:3px}
+  .next .acts a{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+  .day{margin:20px 0 8px;display:flex;align-items:baseline;gap:10px}
+  .day .d{font-size:15px;font-weight:600}
+  .day .rel{font-size:12px;color:var(--accent);font-weight:600;background:var(--accent-soft);border-radius:999px;padding:1px 8px}
+  .day .rel.past{color:var(--muted);background:#eef0ee}
+  .day .rel.pend{color:var(--amber);background:var(--amber-soft)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);display:grid;grid-template-columns:100px 1fr;gap:4px 12px}
+  .card.pend{border-color:#efd9a3}
+  .card .tm{font-weight:600;font-size:14px;color:var(--accent);line-height:1.25;white-space:nowrap}
+  .card .tm small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+  .card.pend .tm{color:var(--amber)}
+  .card .kh2{font-weight:600;font-size:14px;line-height:1.3}
+  .card .sub2{font-size:12.5px;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  .card .full{grid-column:1/-1}
+  .prog{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .acts a{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;text-decoration:none;color:var(--ink);background:#fafbfa;min-height:36px}
+  .acts a.go{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff}
+  .card .tnote,.card .tnote2{margin-top:6px}
+  details.past>summary{cursor:pointer;color:var(--muted);font-size:13px;margin:18px 0 6px}
+  @media (max-width:860px){
+    .topbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4;background:var(--side);color:#fff;padding:9px 12px;margin:-16px -16px 12px;min-height:50px}
+    .topbar button,.topbar .tb-back{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:16px;text-decoration:none;line-height:1.3}
+    .topbar .tb-back{font-size:20px;padding:0 10px}
+    .topbar b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .crumb{display:none}
+    .sub{margin-bottom:10px;font-size:12.5px}
+    .m-only{display:block} .d-only{display:none !important}
+    .hint{display:none}
+    /* thanh mục của trang trạm */
+    .tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:50px;z-index:3;background:var(--bg);margin:0 -16px 10px;padding:6px 16px 8px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs a{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink);text-decoration:none}
+    .tabs a small{color:var(--muted)}
+    /* 1 cột: Thông tin → Nhật ký → Sơ đồ → Ảnh → BB → KQ → Ghi chú */
+    .tgrid{display:flex !important;flex-direction:column;gap:12px}
+    .tcol,.tright{display:contents !important}
+    #s-info{order:1} #s-nhatky{order:2} #s-sodo{order:3} #s-anh{order:4} #s-bbks{order:5} #s-ketqua{order:6} #s-ghichu{order:7} #s-khac,#s-goc{order:8}
+    .box{padding:12px;border-radius:12px}
+    .box h3{font-size:13.5px}
+    .info{grid-template-columns:88px 1fr;font-size:13px}
+    .flist li{flex-direction:column;gap:1px;padding:7px 0}
+    .flist li a{word-break:break-word}
+    .gal{grid-template-columns:repeat(3,1fr);gap:5px}
+    .note-card .gal{grid-template-columns:repeat(4,1fr)}
+    .alert{margin:0 0 10px}
+    .note-strip{margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .gal .more{display:flex}
+    .gal a.xtra{display:none}
+    h1{font-size:18px;line-height:1.3;margin-top:6px}
+    h2{font-size:14px;margin:18px 0 8px}
+    th,td{padding:7px 8px;font-size:12.5px}
+    aside{inset:0 18% 0 0}
+    .menu-btn{display:none !important}
+    .card{grid-template-columns:1fr}
+    .card .tm{display:flex;gap:8px;align-items:baseline}
+    .card .tm small{display:inline}
+    .acts a{flex:1 1 auto;justify-content:center}
+    .acts a.go{margin-left:0}
+    h1{font-size:19px}
+    .sched>h1,.sched>.sub{display:none}
+    .card .tm small{white-space:normal}
+  }
   /* trang trạm 2 cột */
   .tgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
   .tcol{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -253,7 +370,7 @@
   const short = t => t.dir ? t.dir.replace(/^\d+\s*-\s*/,'') : t.khachHang;
   function buildTree(){
     let h = `<div class="brand"><b>Nhật ký PTNE</b><span>Khảo sát, thí nghiệm TU 22 kV MiTEX<br>Cập nhật: ${esc(D.capNhat||'—')}</span></div>`;
-    h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">Tổng quan</span>') + '</ul><div class="sec">Công ty Điện lực</div><ul class="tree">';
+    h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">📅 Lịch trình làm việc</span>') + '</ul><div class="sec">Công ty Điện lực</div><ul class="tree">';
     pcs.forEach(p => {
       const kids = node(`pc-${p.key}-ttc`, `#/pc/${p.key}/ttc`, '<span class="lbl">📁 Thông tin chung</span>', cnt(p.thongTin.length)) + p.tram.map(t => {
         const nOf = k => k==='nhatky' ? t.nhatKy.length : k==='ghichu' ? t.ghiChu.length : t.f[k].length;
@@ -271,6 +388,9 @@
     h += node('ds-ns', '#/dsns', '<span class="lbl">Nhân sự đi hiện trường</span>', cnt(nsRows.length));
     side.innerHTML = h + '</ul>';
   }
+  document.addEventListener('click', e => {
+    if(document.body.classList.contains('side-on') && !e.target.closest('aside') && !e.target.closest('.tb-menu')) document.body.classList.remove('side-on');
+  });
   side.addEventListener('click', e => {
     const a = e.target.closest('.node'); if(!a) return;
     const li = a.parentElement, id = a.dataset.id;
@@ -292,7 +412,10 @@
   }
 
   // ---------- Thành phần ----------
-  const menuBtn = '<button class="menu-btn" onclick="document.body.classList.add(\'side-on\')">☰ Menu</button>';
+  const menuBtn = '';
+  function topbar(title, isHome){
+    return `<div class="topbar">${isHome ? '' : '<a class="tb-back" href="#/" title="Về lịch trình">‹</a>'}<button class="tb-menu" onclick="document.body.classList.add('side-on')">☰</button><b>${esc(title)}</b></div>`;
+  }
   const crumb = parts => `<div class="crumb">${parts.map(([l,h]) => h?`<a href="${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
   const fileList = list => '<ul class="flist">' + list.map(x => `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>';
   // Nhóm ảnh cho bộ xem ảnh (bấm ảnh -> xem to, ‹ › chuyển ảnh)
@@ -300,7 +423,8 @@
   function filesView(list){
     const imgs = list.filter(x=>x.img), other = list.filter(x=>!x.img);
     const g = 'g' + (++lbSeq); LB[g] = imgs;
-    return (imgs.length ? '<div class="gal">' + imgs.map((x,i) => `<a class="lb" data-g="${g}" data-i="${i}" href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt=""></a>`).join('') + '</div>' : '')
+    const MAXM = 9;
+    return (imgs.length ? '<div class="gal">' + imgs.map((x,i) => `<a class="lb ${i >= MAXM ? 'xtra' : ''}" data-g="${g}" data-i="${i}" href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt="">${i === MAXM-1 && imgs.length > MAXM ? `<span class="more">+${imgs.length-MAXM}</span>` : ''}</a>`).join('') + '</div>' : '')
          + (other.length ? `<div style="margin-top:${imgs.length?10:0}px">${fileList(other)}</div>` : '');
   }
   function catBox(t, cat){
@@ -309,44 +433,106 @@
     return `<div class="box" id="s-${cat}"><h3>${CAT[cat]} <small>${list.length} file</small></h3>${body}</div>`;
   }
   const logView = list => list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép – thêm vào nhat-ky.csv</div>';
-  const tel = s => s ? ` – <a href="tel:${esc(String(s).replace(/\s/g,''))}">${esc(s)}</a>` : '';
+  const tel = (s, name, org, lbl) => s ? ` – <a href="#" class="ph" data-l="${lbl||''}" data-n="${esc(name||'')}" data-p="${esc(s)}" data-o="${esc(org||'')}">${esc(s)}</a>` : '';
   const steps = t => t.st.map(x => `<span class="step ${x.s==='done'?'done':x.s==='skip'?'skip':x.s==='part'?'part':''}" title="${esc(x.s==='skip'?'Không thực hiện '+x.note:x.note)}">${x.s==='done'?'✓ ':''}${x.short}</span>`).join(' ');
   const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span>`;
   const lastNote = t => t.ghiChu.slice().sort((a,b) => String(b.ngay).localeCompare(String(a.ngay)))[0];
-  const tramTable = list => '<div class="tblwrap"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
+  const tramTable = list => '<div class="m-only">' + list.map(t => `<div class="item">${schedCard(t, {pend: PEND_RE.test(t.ghiChuText||'')})}</div>`).join('') + '</div><div class="tblwrap d-only"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
     list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}${lastNote(t) ? `<div class="tnote2">📝 ${esc(fmtD(lastNote(t).ngay))} · ${esc(lastNote(t).tieuDe)}</div>` : ''}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
 
   // ---------- Các trang ----------
-  function pageHome(){
-    const n = k => tram.filter(t => t.done[k]).length;
-    const recent = tram.flatMap(t => t.nhatKy.map(x => Object.assign({tram:t}, x))).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,8);
-    const chungLog = arr(D.nhatKyChung);
-    return `${menuBtn}<h1>Tổng quan</h1><div class="sub">Dự án phân tích sự cố PTNE · ETSC phối hợp các Công ty Điện lực · Cập nhật ${esc(D.capNhat||'—')}</div>
-      <div class="stats">
-        <div class="stat"><b>${tram.length}</b><span>trạm · ${pcs.length} Công ty Điện lực</span></div>
-        <div class="stat"><b style="color:var(--warn)">${tram.filter(t=>t.suco).length}</b><span>trạm đã xảy ra sự cố</span></div>
-        <div class="stat"><b>${n('b1')}/${tram.length}</b><span>xong bước 1 – Khảo sát</span></div>
-        <div class="stat"><b>${n('b2')}/${tram.length}</b><span>xong bước 2 – BB, Giấy ĐK</span></div>
-        <div class="stat"><b>${n('b3')}/${tram.length}</b><span>xong bước 3 – Thực hiện & KQ</span></div>
-      </div>
-      <h2>Lịch làm việc các trạm</h2>${tramTable(tram.slice().sort((a,b)=>dkey(a.ngay).localeCompare(dkey(b.ngay))||a.stt-b.stt))}
-      <div class="cols" style="margin-top:18px">
-        <div class="box"><h4>Nhật ký mới nhất</h4>${recent.length ? '<ul class="log">'+recent.map(x=>`<li><span class="t">${esc(x.t)} · <a href="#/tram/${x.tram.stt}">${esc(short(x.tram))}</a></span>${esc(x.nd)}</li>`).join('')+'</ul>' : '<div class="empty">Chưa có</div>'}</div>
-        ${chungLog.length ? `<div class="box"><h4>Nhật ký chung</h4>${logView(chungLog)}</div>` : ''}
-      </div>`;
+  // ===== Lịch trình làm việc =====
+  const DOW = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const PEND_RE = /đổi trạm|tb sau|thông báo sau|hoãn|chờ (pc|xác nhận)|hủy|huỷ/i;
+  function parseTime(s){
+    s = String(s||'');
+    const r = [...s.matchAll(/(\d{1,2})\s*(?::(\d{2})|\s*giờ|h\b)/gi)].map(x => x[1].padStart(2,'0') + ':' + (x[2]||'00'));
+    if(r.length) return { start: r[0], label: r.length > 1 ? `${r[0]}–${r[1]}` : r[0] };
+    if(/sáng/i.test(s)) return { start:'08:00', label:'Buổi sáng' };
+    if(/chiều/i.test(s)) return { start:'13:30', label:'Buổi chiều' };
+    return { start:'99:99', label:'' };
   }
+  const toDate = k => { const m = k.match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; };
+  function relDay(d){
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    const n = Math.round((d - t0)/864e5);
+    if(n === 0) return ['Hôm nay',''];
+    if(n === 1) return ['Ngày mai',''];
+    if(n > 1) return [`Còn ${n} ngày`,''];
+    return [`${-n} ngày trước`,'past'];
+  }
+  const mapUrl = a => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a);
+  const telA = (lbl, s) => s ? `<a href="tel:${esc(String(s).replace(/[^\d+]/g,''))}">📞 ${lbl}</a>` : '';
+  // Nút liên hệ: bấm hiện khung tên + số điện thoại, từ đó mới gọi
+  const phA = (lbl, name, sdt, org) => (name || sdt) ? `<a href="#" class="ph" data-l="${lbl}" data-n="${esc(name||'')}" data-p="${esc(sdt||'')}" data-o="${esc(org||'')}">📞 ${lbl}</a>` : '';
+  function schedCard(t, opt){
+    const tm = parseTime(t.thoiGian), ln = lastNote(t);
+    const tag = opt.pend ? '<span class="tg pend">Chờ PC xác nhận</span>' : opt.past ? '<span class="tg past">Đã qua</span>' : '';
+    return `<a class="row ${opt.pend?'pend':''} ${opt.past?'past':''}" href="#/tram/${t.stt}">
+      <div class="r1"><span class="tm2">${esc(tm.label || '—')}</span><span class="pc2">${esc(t.pc)}</span>${t.suco?'<span class="sc2">Đã sự cố</span>':''}${tag}</div>
+      <div class="kh3">${esc(t.khachHang)}</div>
+      <div class="r3">${steps(t)}</div>
+      ${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}
+      ${ln ? `<div class="tnote2">📝 ${esc(ln.tieuDe)}</div>` : ''}
+    </a>
+    <div class="acts2">${phA('KH', t.lienHeKH, t.sdtKH, t.khachHang)}${phA('PC', t.lienHePC, t.sdtPC, t.pc)}<a href="#/tram/${t.stt}">Chi tiết ›</a></div>`;
+  }
+  let schedPC = 'all';
+  function pageHome(){
+    const list = tram.filter(t => schedPC==='all' || t.pc===schedPC)
+      .map(t => ({ t, k: dkey(t.ngay), tm: parseTime(t.thoiGian) }))
+      .sort((a,b) => a.k.localeCompare(b.k) || a.tm.start.localeCompare(b.tm.start) || a.t.stt-b.t.stt);
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    let html = '', lastK = null;
+    list.forEach(x => {
+      const d = toDate(x.k), past = d && d < t0, pend = PEND_RE.test(x.t.ghiChuText||'');
+      if(x.k !== lastK){
+        const rel = d ? relDay(d) : ['',''];
+        html += `<div class="day2 ${past?'past':''}"><span>${d ? DOW[d.getDay()] + ', ' + fmtD(x.k) : 'Chưa có ngày'}</span>${rel[0]?`<em>${rel[0]}</em>`:''}</div>`;
+        lastK = x.k;
+      }
+      html += `<div class="item">${schedCard(x.t, {pend, past})}</div>`;
+    });
+    return `<div class="sched">
+      <h1>Lịch trình làm việc</h1><div class="sub">Cập nhật ${esc(D.capNhat||'—')}</div>
+      <div class="chips"><span class="chip ${schedPC==='all'?'on':''}" data-pc="all">Tất cả</span>${pcs.map(p => `<span class="chip ${schedPC===p.pc?'on':''}" data-pc="${esc(p.pc)}">${esc(p.pc.replace(/^PC\s*/,''))}</span>`).join('')}</div>
+      ${html || '<div class="empty">Chưa có lịch</div>'}</div>`;
+  }
+  const sheet = document.createElement('div'); sheet.className = 'sheet-ov';
+  sheet.innerHTML = '<div class="sheet"><div class="sh-l"></div><div class="sh-n"></div><div class="sh-o"></div><div class="sh-p"></div><div class="sh-b"><a class="call">📞 Gọi</a><button class="cp">Sao chép số</button><button class="cl">Đóng</button></div></div>';
+  document.body.appendChild(sheet);
+  const closeSheet = () => sheet.classList.remove('on');
+  sheet.addEventListener('click', e => { if(e.target === sheet || e.target.classList.contains('cl')) closeSheet(); });
+  sheet.querySelector('.cp').onclick = () => { const p = sheet.querySelector('.sh-p').textContent;
+    try { navigator.clipboard.writeText(p); sheet.querySelector('.cp').textContent = 'Đã sao chép'; } catch(e){} };
+  main.addEventListener('click', e => {
+    const a = e.target.closest('a.ph'); if(!a) return;
+    e.preventDefault();
+    sheet.querySelector('.sh-l').textContent = a.dataset.l === 'KH' ? 'Liên hệ khách hàng' : 'Liên hệ Công ty Điện lực';
+    sheet.querySelector('.sh-n').textContent = a.dataset.n || '(chưa có tên)';
+    sheet.querySelector('.sh-o').textContent = a.dataset.o;
+    sheet.querySelector('.sh-p').textContent = a.dataset.p || 'Chưa có số điện thoại';
+    const call = sheet.querySelector('.call');
+    if(a.dataset.p){ call.href = 'tel:' + a.dataset.p.replace(/[^\d+]/g,''); call.style.display = ''; } else call.style.display = 'none';
+    sheet.querySelector('.cp').textContent = 'Sao chép số'; sheet.querySelector('.cp').style.display = a.dataset.p ? '' : 'none';
+    sheet.classList.add('on');
+  });
+  main.addEventListener('click', e => { const a = e.target.closest('.tabs a[data-sec]'); if(!a) return; e.preventDefault();
+    const el = document.getElementById('s-' + a.dataset.sec); if(el){ const y = el.getBoundingClientRect().top + window.scrollY - 100; window.scrollTo({top:y, behavior:'smooth'}); main.scrollTo({top: el.offsetTop - 100, behavior:'smooth'}); } });
+  main.addEventListener('click', e => { const c = e.target.closest('.chip[data-pc]'); if(!c) return; schedPC = c.dataset.pc; route(); });
+
   function looseBody(p){
     const g = {}; p.loose.forEach(x => (g[x.cat]=g[x.cat]||[]).push(x));
     return `<div class="note" style="margin:-4px 0 10px">Để file hiện đúng trạm: chuyển vào thư mục con mang tên trạm, hoặc đặt tên file có từ khóa của trạm (danh-sach-tram.csv).</div>
       <div class="cols">${Object.keys(g).map(k => `<div class="box"><h4>${CAT[k]||k} <small>${g[k].length} file</small></h4>${filesView(g[k])}</div>`).join('')}</div>`;
   }
-  const pagePC = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc]])}<h1>${esc(p.pc)}</h1>
-      <div class="sub"><span>Liên hệ: ${esc(p.lienHe||'')}${tel(p.sdt)}</span><span>${p.tram.length} trạm</span></div>${ttcBox(p)}<h2>Các trạm</h2>${tramTable(p.tram)}
+  const pagePC = p => `${menuBtn}${crumb([['Lịch trình','#/'],[p.pc]])}<h1>${esc(p.pc)}</h1>
+      <div class="sub"><span>Liên hệ: ${esc(p.lienHe||'')}${tel(p.sdt, p.lienHe, p.pc, 'PC')}</span><span>${p.tram.length} trạm</span></div>${ttcBox(p)}<h2>Các trạm</h2>${tramTable(p.tram)}
       ${p.loose.length ? `<h2>Hồ sơ chưa xếp vào trạm (${p.loose.length})</h2>${looseBody(p)}` : ''}`;
   const ttcBox = p => `<div class="box" id="s-ttc"><h3>Thông tin chung – văn bản PC, thông tin các trạm <small>${p.thongTin.length} file</small></h3>
       ${p.thongTin.length ? filesView(p.thongTin) : `<div class="empty">Chưa có file</div>`}<div class="hint">OneDrive: ${esc(p.pcDir)}\\Thông tin chung</div></div>`;
-  const pageTTC = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc,`#/pc/${p.key}`],['Thông tin chung']])}<h1>Thông tin chung</h1><div class="sub">${esc(p.pc)} · văn bản PC, thông tin các trạm</div>${ttcBox(p)}`;
-  const pageLoose = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc,`#/pc/${p.key}`],['Chưa xếp vào trạm']])}<h1>Hồ sơ chưa xếp vào trạm</h1><div class="sub">${esc(p.pc)}</div>${looseBody(p)}`;
+  const pageTTC = p => `${menuBtn}${crumb([['Lịch trình','#/'],[p.pc,`#/pc/${p.key}`],['Thông tin chung']])}<h1>Thông tin chung</h1><div class="sub">${esc(p.pc)} · văn bản PC, thông tin các trạm</div>${ttcBox(p)}`;
+  const pageLoose = p => `${menuBtn}${crumb([['Lịch trình','#/'],[p.pc,`#/pc/${p.key}`],['Chưa xếp vào trạm']])}<h1>Hồ sơ chưa xếp vào trạm</h1><div class="sub">${esc(p.pc)}</div>${looseBody(p)}`;
 
   function stepsBox(t){
     const logs = t.nhatKy, used = new Set();
@@ -380,23 +566,25 @@
   function pageTram(t, sec){
     const p = pcs.find(x => x.pc===t.pc);
     const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
-      ['Mã KH', esc(t.maKH)],['Liên hệ KH', (t.lienHeKH||t.sdtKH) ? esc(t.lienHeKH||'')+tel(t.sdtKH) : ''],
-      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Văn bản PC', p.thongTin.length ? `<a href="#/pc/${p.key}/ttc">${p.thongTin.length} file – Thông tin chung ${esc(t.pc)}</a>` : ''],['Ghi chú', esc(t.ghiChuText)]]
+      ['Mã KH', esc(t.maKH)],['Liên hệ KH', (t.lienHeKH||t.sdtKH) ? esc(t.lienHeKH||'')+tel(t.sdtKH, t.lienHeKH, t.khachHang, 'KH') : ''],
+      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC, t.lienHePC, t.pc, 'PC') : ''],['Văn bản PC', p.thongTin.length ? `<a href="#/pc/${p.key}/ttc">${p.thongTin.length} file – Thông tin chung ${esc(t.pc)}</a>` : ''],['Ghi chú', esc(t.ghiChuText)]]
       .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
     const left = `<div class="box" id="s-info"><h3>Thông tin trạm</h3><div class="info">${info}</div></div>
       ${catBox(t,'sodo')}${catBox(t,'anh')}${catBox(t,'bbks')}${catBox(t,'ketqua')}${t.f.khac.length?catBox(t,'khac'):''}${t.f.goc.length?catBox(t,'goc'):''}`;
-    const cr = [['Tổng quan','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`]];
+    const cr = [['Lịch trình','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`]];
     return `${menuBtn}${crumb(cr)}<h1>${esc(t.khachHang)}</h1>
       <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>
       ${t.ghiChuText ? `<div class="alert">⚠ ${esc(t.ghiChuText)}</div>` : ''}
       ${lastNote(t) ? `<div class="note-strip">📝 Ghi chú mới nhất (${esc(fmtD(lastNote(t).ngay))}): <a href="#/tram/${t.stt}/ghichu">${esc(lastNote(t).tieuDe)}</a>${lastNote(t).noiDung && lastNote(t).noiDung !== lastNote(t).tieuDe ? ' – ' + esc(lastNote(t).noiDung.split('\n')[0]) : ''}</div>` : ''}
+      <nav class="tabs">${[['info','Thông tin'],['nhatky','Nhật ký'],['sodo','Sơ đồ'],['anh','Ảnh KS'],['bbks','BB & ĐK'],['ketqua','KQ'],['ghichu','Ghi chú']]
+        .map(([k,l]) => `<a href="#" data-sec="${k}">${l}${k==='anh'&&t.f.anh.length?` <small>${t.f.anh.length}</small>`:k==='ghichu'&&t.ghiChu.length?` <small>${t.ghiChu.length}</small>`:''}</a>`).join('')}</nav>
       <div class="tgrid"><div class="tcol">${left}</div><div class="tcol tright">${stepsBox(t)}${notesBox(t)}</div></div>`;
   }
 
   function docTable(list, showPerson){
     if(!list.length) return '<div class="box"><div class="empty">Chưa có giấy tờ trong Tài liệu ETSC\\Nhân Sự</div></div>';
-    return '<div class="tblwrap"><table><thead><tr>' + (showPerson?'<th>Nhân sự</th>':'') + '<th>Loại giấy</th><th>Thời hạn ghi trên giấy</th><th>Tình trạng</th><th>Tên file</th></tr></thead><tbody>' +
-      list.map(d => `<tr>${showPerson?`<td><a href="#/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td class="fm">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
+    return '<div class="tblwrap"><table><thead><tr>' + (showPerson?'<th>Nhân sự</th>':'') + '<th>Loại giấy</th><th>Thời hạn</th><th>Tình trạng</th><th class="d-only">Tên file</th></tr></thead><tbody>' +
+      list.map(d => `<tr>${showPerson?`<td><a href="#/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td class="fm d-only">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
   }
   function pageNS(){
     const dash = '<span style="color:#c3c9c5">—</span>';
@@ -443,7 +631,10 @@
     } else if(parts[0]==='thietbi'){ html = pageTB(); sel = 'etsc-tb'; }
     else if(parts[0]==='dsns'){ html = pageDSNS(); sel = 'ds-ns'; }
     if(!html){ html = pageHome(); sel = 'home'; }
-    main.innerHTML = html; main.scrollTop = 0; window.scrollTo(0,0);
+    const h1 = (html.match(/<h1>([\s\S]*?)<\/h1>/) || [,''])[1].replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
+    const isHome = sel === 'home';
+    const tTitle = isHome ? 'Lịch trình làm việc' : (parts[0]==='tram' ? (tram.find(x => String(x.stt)===parts[1]) ? `${parts[1]} · ${short(tram.find(x => String(x.stt)===parts[1]))}` : h1) : h1);
+    main.innerHTML = topbar(tTitle, isHome) + html; main.scrollTop = 0; window.scrollTo(0,0);
     select(sel);
     if(scrollTo_){ const el = document.getElementById('s-'+scrollTo_); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('flash'); } }
   }
