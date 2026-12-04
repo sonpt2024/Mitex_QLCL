@@ -7,213 +7,333 @@
 <title>Nhật ký công việc – Phân tích sự cố TU 22 kV (PTNE)</title>
 <style>
   :root{
-    --bg:#f4f5f2; --card:#ffffff; --ink:#1d2421; --muted:#66706b; --line:#dfe3df;
+    --bg:#f4f5f2; --card:#fff; --ink:#1d2421; --muted:#66706b; --line:#dfe3df;
     --accent:#0f6b4f; --accent-soft:#e3f1ea; --warn:#b4231a; --warn-soft:#fbe9e7;
-    --amber:#a56a00; --amber-soft:#fdf1d8; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+    --amber:#a56a00; --amber-soft:#fdf1d8; --side:#16302a; --side-ink:#d9e6e0; --side-mute:#8fa89e;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
   }
   *{box-sizing:border-box}
+  html,body{height:100%}
   body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
   a{color:var(--accent)}
-  header{background:#12372c;color:#fff;padding:22px 28px 18px}
-  header h1{margin:0;font-size:21px;font-weight:600;letter-spacing:.2px}
-  header .sub{opacity:.78;margin-top:4px;font-size:13px}
-  main{max-width:1240px;margin:0 auto;padding:20px 22px 60px}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .layout{display:grid;grid-template-columns:300px 1fr;height:100vh}
+  aside{background:var(--side);color:var(--side-ink);overflow-y:auto;padding:0 0 30px}
+  .brand{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand b{display:block;font-size:15px;color:#fff;font-weight:600}
+  .brand span{font-size:12px;color:var(--side-mute)}
+  .tree{list-style:none;margin:0;padding:0}
+  .tree ul{list-style:none;margin:0;padding:0 0 0 14px;display:none}
+  .tree li.open>ul{display:block}
+  .node{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;cursor:pointer;border-radius:6px;margin:1px 8px;color:var(--side-ink);text-decoration:none;font-size:13.5px;user-select:none}
+  .node:hover{background:rgba(255,255,255,.06)}
+  .node.sel{background:#2b5a4b;color:#fff}
+  .tw{width:14px;flex:0 0 14px;text-align:center;font-size:10px;color:var(--side-mute);transition:transform .12s}
+  li.open>.node .tw{transform:rotate(90deg)}
+  .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cnt{font-size:11px;color:var(--side-mute);background:rgba(255,255,255,.07);border-radius:9px;padding:0 6px;min-width:20px;text-align:center}
+  .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  .dot.red{background:#ef6b5f} .dot.grey{background:#6f8a80}
+  .ok{color:#7fd8a9;font-size:12px}
+  .sec{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--side-mute);padding:16px 18px 6px}
+  main{overflow-y:auto;padding:22px 30px 60px}
+  .crumb{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+  .crumb a{color:var(--muted);text-decoration:none} .crumb a:hover{text-decoration:underline}
+  h1{font-size:21px;margin:0 0 4px;font-weight:600}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  h2{font-size:15px;margin:26px 0 10px;font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:8px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
   .stat b{display:block;font-size:24px;font-weight:600}
   .stat span{color:var(--muted);font-size:12.5px}
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
-  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:13px;color:var(--ink)}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .toolbar .sp{flex:1}
-  select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font:inherit}
-  h2{font-size:16px;margin:28px 0 10px;font-weight:600}
-  .pc-group h3{font-size:14px;margin:18px 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-  .pc-group h3 small{text-transform:none;letter-spacing:0;font-weight:400}
-  .site{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
-  .site-head{display:grid;grid-template-columns:44px 1fr auto;gap:12px;padding:13px 16px;cursor:pointer;align-items:center}
-  .site-head:hover{background:#fafbf9}
-  .no{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:600}
-  .kh{font-weight:600;font-size:14.5px}
-  .meta{color:var(--muted);font-size:12.5px;margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+  .box h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between}
+  .box h4 small{font-weight:400;color:var(--muted)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
   .badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
-  .b-suco{background:var(--warn-soft);color:var(--warn)}
-  .b-ok{background:#eef0ee;color:var(--muted)}
-  .steps{display:flex;gap:6px;align-items:center}
-  .step{font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .b-suco{background:var(--warn-soft);color:var(--warn)} .b-ok{background:#eef0ee;color:var(--muted)}
+  .b-het{background:var(--warn-soft);color:var(--warn)} .b-sap{background:var(--amber-soft);color:var(--amber)} .b-con{background:var(--accent-soft);color:var(--accent)}
+  .step{font-size:11.5px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
   .step.done{background:var(--accent-soft);border-color:#bfdccd;color:var(--accent);font-weight:600}
-  .chev{transition:transform .15s;color:var(--muted);margin-left:6px}
-  .site.open .chev{transform:rotate(90deg)}
-  .site-body{display:none;border-top:1px solid var(--line);padding:14px 16px 16px;background:#fcfcfb}
-  .site.open .site-body{display:block}
-  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-  .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
-  .box h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
-  .box h4 .cnt{font-weight:400;color:var(--muted);font-size:12px}
   .flist{list-style:none;margin:0;padding:0}
-  .flist li{padding:4px 0;border-bottom:1px dashed #eceeec;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .flist li{padding:5px 0;border-bottom:1px dashed #eceeec;display:flex;justify-content:space-between;gap:10px;font-size:13px}
   .flist li:last-child{border-bottom:0}
-  .flist .fm{color:var(--muted);font-size:11.5px;white-space:nowrap}
+  .fm{color:var(--muted);font-size:11.5px;white-space:nowrap}
+  td.fm{white-space:normal;word-break:break-all}
   .empty{color:#9aa39e;font-size:12.5px;font-style:italic}
   .hint{color:var(--muted);font-size:11.5px;margin-top:6px;word-break:break-all}
-  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-  .gal a{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#eee;border:1px solid var(--line)}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .gal a{display:block;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#eee;border:1px solid var(--line)}
   .gal img{width:100%;height:100%;object-fit:cover;display:block}
-  .info-grid{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:13px}
-  .info-grid div:nth-child(odd){color:var(--muted)}
+  .info{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13px}
+  .info div:nth-child(odd){color:var(--muted)}
   .log{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--accent-soft)}
-  .log li{position:relative;padding:3px 0 7px 8px;font-size:13px}
+  .log li{position:relative;padding:3px 0 8px 8px;font-size:13px}
   .log li:before{content:"";position:absolute;left:-18px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
   .log .t{color:var(--muted);font-size:12px;display:block}
   table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
-  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
   th{background:#f0f2ef;font-weight:600;font-size:12.5px}
+  tr.click{cursor:pointer} tr.click:hover td{background:#f7faf8}
   .tblwrap{border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
-  tr.het td{background:var(--warn-soft)}
-  tr.sap td{background:var(--amber-soft)}
-  .tag{font-size:11px;font-weight:600;margin-left:6px}
-  .tag.het{color:var(--warn)} .tag.sap{color:var(--amber)}
-  .chung{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .loose{background:#fff;border:1px dashed #cfd5cf;border-radius:12px;padding:11px 14px;margin-bottom:10px}
-  .loose summary{cursor:pointer;font-weight:600;font-size:13px}
-  .note{color:var(--muted);font-size:12px;margin:2px 0 8px}
-  @media (max-width:900px){.chung{grid-template-columns:1fr}.site-head{grid-template-columns:40px 1fr}.site-head .right{grid-column:1/-1}}
-  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
-  .nodata{background:var(--amber-soft);border:1px solid #f0d9a8;color:#6b4a00;padding:12px 14px;border-radius:10px}
+  .note{color:var(--muted);font-size:12px;margin-top:8px}
+  .menu-btn{display:none}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;height:auto}
+    aside{display:none;position:fixed;inset:0 20% 0 0;z-index:5;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+    body.side-on aside{display:block}
+    .menu-btn{display:inline-block;margin-bottom:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+    main{padding:16px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Nhật ký công việc – Khảo sát, thí nghiệm TU 22 kV hiệu MiTEX</h1>
-  <div class="sub">Dự án phân tích sự cố PTNE · ETSC phối hợp các Công ty Điện lực · Cập nhật: <span id="capNhat">—</span></div>
-</header>
-<main><div id="app"></div></main>
+<div class="layout">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
 <script src="data.js"></script>
 <script>
 (function(){
-  const D = window.NK_DATA, app = document.getElementById('app');
-  if(!D){ app.innerHTML = '<div class="nodata">Chưa có dữ liệu (data.js).</div>'; return; }
-  document.getElementById('capNhat').textContent = D.capNhat || '—';
+  const D = window.NK_DATA, side = document.getElementById('side'), main = document.getElementById('main');
+  if(!D){ main.innerHTML = '<div class="box">Chưa có dữ liệu (data.js).</div>'; return; }
   const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const url = p => p.split('/').map(encodeURIComponent).join('/');
   const kb = n => n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB';
   const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
-  const STEPS = [['khaosat','Khảo sát'],['bbks','BBKS & ĐKCT'],['ketqua','Kết quả']];
-  const CAT = { anh:'Ảnh hiện trường', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (mẫu EVNHCMC)', khac:'Tài liệu khác' };
-  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát' };
+  const norm = s => String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
+  const SECT = [['khaosat','Khảo sát',['anh','sodo']],['bbks','Biên bản & Giấy ĐKCT',['bbks']],['ketqua','Kết quả khảo sát',['ketqua']]];
+  const SECNAME = {khaosat:'Khảo sát', bbks:'Biên bản & Giấy ĐKCT', ketqua:'Kết quả khảo sát', nhatky:'Nhật ký'};
+  const CAT = { anh:'Ảnh hiện trường', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản hiện trường, Giấy đăng ký công tác, phiếu đề nghị', ketqua:'Kết quả khảo sát (mẫu EVNHCMC)', khac:'Tài liệu khác' };
+  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát', khac:'' };
+
+  // ---------- Dữ liệu trạm ----------
   const tram = arr(D.tram).map(t => {
     const f = {anh:[],sodo:[],bbks:[],ketqua:[],khac:[]};
     arr(t.files).forEach(x => (f[x.cat]||f.khac).push(x));
     const done = { khaosat: f.anh.length+f.sodo.length>0, bbks: f.bbks.length>0, ketqua: f.ketqua.length>0 };
-    return Object.assign(t, { f, done, nhatKy: arr(t.nhatKy) });
+    return Object.assign(t, { f, done, nhatKy: arr(t.nhatKy), suco: /đã xảy ra/i.test(t.suCo||'') });
+  }).sort((a,b) => a.stt-b.stt);
+  const pcs = [...new Set(tram.map(t => t.pc))].map(pc => {
+    const ts = tram.filter(t => t.pc===pc), c = arr(D.chuaPhan).find(x => x.pc===pc);
+    return { pc, key: norm(pc), tram: ts, loose: c ? arr(c.files) : [], lienHe: ts[0].lienHePC, sdt: ts[0].sdtPC };
   });
-  const pcs = [...new Set(tram.map(t => t.pc))];
-  let filterPC = 'all', sortBy = 'stt';
 
-  function fileList(list){
-    return '<ul class="flist">' + list.map(x => `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>';
+  // ---------- Hồ sơ nhân sự ETSC: nhóm giấy tờ theo người (đọc từ tên file) ----------
+  const TYPES = [[/^GCN.*HUANLUYEN/, 'GCN huấn luyện ATLĐ'],[/ATVSL/, 'Thẻ ATVSLĐ'],[/^THEATLD/, 'Thẻ ATVSLĐ'],[/^THEATD/, 'Thẻ an toàn điện']];
+  const splitCamel = s => s.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2');
+  function parseDoc(x){
+    const raw = x.raw || x.ten || '', nr = norm(raw);
+    const loai = (TYPES.find(([re]) => re.test(nr)) || [0,'Giấy tờ khác'])[1];
+    const segs = raw.split(/[-_\s]+/).filter(s => /^([A-Z][a-z]*){2,}$/.test(s) && /[a-z]{2}/.test(s) && !/^(HuanLuyen|Nhom\d*)$/.test(s));
+    const nameTok = segs.sort((a,b)=>b.length-a.length)[0] || '';
+    const words = splitCamel(nameTok).split(' ').filter(Boolean);
+    let hl = '', han = null, m;
+    if((m = raw.match(/(\d{4})-(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1]} → ${m[2].padStart(2,'0')}/${m[3]}`; han = new Date(+m[3], +m[2], 0); }
+    else if((m = raw.match(/(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1].padStart(2,'0')}/${m[2]}`; }
+    return { loai, key: norm(words.slice(-2).join('')), tenFile: words.join(' '), hl, han, raw };
   }
-  function filesBox(list){
+  const nsRows = arr(D.chung && D.chung.nhanSu && D.chung.nhanSu.rows);
+  const nsCols = arr(D.chung && D.chung.nhanSu && D.chung.nhanSu.cols);
+  const people = [];
+  nsRows.forEach(r => {
+    const name = r['Họ và tên'] || Object.values(r)[0] || '';
+    people.push({ key: norm(name.trim().split(/\s+/).slice(-2).join('')), name, row: r, docs: [], donVi: r['Đơn vị']||'' });
+  });
+  arr(D.chung && D.chung.giayToNS).map(parseDoc).forEach(d => {
+    let p = d.key && people.find(x => x.key === d.key);
+    if(!p){ p = { key: d.key || norm(d.raw), name: d.tenFile || d.raw, row: null, docs: [], donVi: 'ETSC' }; people.push(p); }
+    if(!p.row && d.tenFile.length > p.name.length) p.name = d.tenFile;
+    p.docs.push(d);
+  });
+  const etsc = people.filter(p => p.docs.length || /ETSC/i.test(p.donVi));
+  const today = new Date(); today.setHours(0,0,0,0);
+  function hanBadge(d){
+    if(!d.han) return '';
+    const days = Math.ceil((d.han - today)/864e5);
+    if(days < 0) return '<span class="badge b-het">Hết hạn</span>';
+    if(days <= 60) return `<span class="badge b-sap">Còn ${days} ngày</span>`;
+    return '<span class="badge b-con">Còn hạn</span>';
+  }
+  const thietBi = arr(D.chung && D.chung.thietBi).map(x => ({ ten: String(x.ten||'').replace(/^\d+\s*-\s*/,'').replace(/^KĐ\s*-\s*/,''), ngay: x.ngay }));
+
+  // ---------- Cây menu ----------
+  let openSet;
+  try { openSet = new Set(JSON.parse(sessionStorage.getItem('nk-open') || '[]')); } catch(e){ openSet = new Set(); }
+  const saveOpen = () => { try { sessionStorage.setItem('nk-open', JSON.stringify([...openSet])); } catch(e){} };
+  function node(id, href, label, extra, children){
+    const has = children != null;
+    return `<li data-id="${id}" class="${has && openSet.has(id)?'open':''}"><a class="node" href="${href}" data-id="${id}" data-has="${has?1:0}"><span class="tw">${has?'▶':''}</span>${label}${extra||''}</a>${has?`<ul>${children}</ul>`:''}</li>`;
+  }
+  const cnt = n => n ? `<span class="cnt">${n}</span>` : '';
+  const short = t => t.dir ? t.dir.replace(/^\d+\s*-\s*/,'') : t.khachHang;
+  function buildTree(){
+    let h = `<div class="brand"><b>Nhật ký PTNE</b><span>Khảo sát, thí nghiệm TU 22 kV MiTEX<br>Cập nhật: ${esc(D.capNhat||'—')}</span></div>`;
+    h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">Tổng quan</span>') + '</ul><div class="sec">Công ty Điện lực</div><ul class="tree">';
+    pcs.forEach(p => {
+      const kids = p.tram.map(t => {
+        const sub = SECT.map(([k,l,cats]) => node(`t${t.stt}-${k}`, `#/tram/${t.stt}/${k}`, `<span class="lbl">${l}</span>`, cnt(cats.reduce((s,c)=>s+t.f[c].length,0)))).join('')
+          + node(`t${t.stt}-nhatky`, `#/tram/${t.stt}/nhatky`, '<span class="lbl">Nhật ký</span>', cnt(t.nhatKy.length));
+        const nDone = Object.values(t.done).filter(Boolean).length;
+        return node(`t${t.stt}`, `#/tram/${t.stt}`, `<span class="dot ${t.suco?'red':'grey'}" title="${esc(t.suCo)}"></span><span class="lbl">${String(t.stt).padStart(2,'0')} · ${esc(short(t))}</span>`,
+          nDone===3 ? '<span class="ok">✓</span>' : `<span class="cnt">${nDone}/3</span>`, sub);
+      }).join('') + (p.loose.length ? node(`pc-${p.key}-loose`, `#/pc/${p.key}/loose`, '<span class="lbl">Chưa xếp vào trạm</span>', cnt(p.loose.length)) : '');
+      h += node(`pc-${p.key}`, `#/pc/${p.key}`, `<span class="lbl">${esc(p.pc)}</span>`, cnt(p.tram.length), kids);
+    });
+    h += '</ul><div class="sec">Hồ sơ ETSC</div><ul class="tree">';
+    h += node('etsc-ns', '#/ns', '<span class="lbl">Nhân sự – thẻ an toàn, ATVSLĐ</span>', cnt(etsc.length),
+      etsc.map(p => node(`ns-${p.key}`, `#/ns/${p.key}`, `<span class="lbl">${esc(p.name)}</span>`, cnt(p.docs.length))).join(''));
+    h += node('etsc-tb', '#/thietbi', '<span class="lbl">Thiết bị – GCN kiểm định</span>', cnt(thietBi.length));
+    h += node('ds-ns', '#/dsns', '<span class="lbl">Nhân sự đi hiện trường</span>', cnt(nsRows.length));
+    side.innerHTML = h + '</ul>';
+  }
+  side.addEventListener('click', e => {
+    const a = e.target.closest('.node'); if(!a) return;
+    const li = a.parentElement, id = a.dataset.id;
+    if(a.dataset.has === '1' && (e.target.classList.contains('tw') || a.classList.contains('sel'))){
+      e.preventDefault(); li.classList.toggle('open');
+      li.classList.contains('open') ? openSet.add(id) : openSet.delete(id); saveOpen(); return;
+    }
+    if(a.dataset.has === '1'){ li.classList.add('open'); openSet.add(id); saveOpen(); }
+    document.body.classList.remove('side-on');
+  });
+  function select(id){
+    side.querySelectorAll('.node.sel').forEach(n => n.classList.remove('sel'));
+    const a = side.querySelector(`.node[data-id="${CSS.escape(id)}"]`); if(!a) return;
+    a.classList.add('sel');
+    if(a.dataset.has === '1'){ a.parentElement.classList.add('open'); openSet.add(id); }
+    let li = a.parentElement.parentElement.closest('li');
+    while(li){ li.classList.add('open'); openSet.add(li.dataset.id); li = li.parentElement.closest('li'); }
+    saveOpen(); a.scrollIntoView({block:'nearest'});
+  }
+
+  // ---------- Thành phần ----------
+  const menuBtn = '<button class="menu-btn" onclick="document.body.classList.add(\'side-on\')">☰ Menu</button>';
+  const crumb = parts => `<div class="crumb">${parts.map(([l,h]) => h?`<a href="${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
+  const fileList = list => '<ul class="flist">' + list.map(x => `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>';
+  function filesView(list){
     const imgs = list.filter(x=>x.img), other = list.filter(x=>!x.img);
     return (imgs.length ? '<div class="gal">' + imgs.map(x => `<a href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt=""></a>`).join('') + '</div>' : '')
-         + (other.length ? `<div style="margin-top:${imgs.length?8:0}px">` + fileList(other) + '</div>' : '');
+         + (other.length ? `<div style="margin-top:${imgs.length?10:0}px">${fileList(other)}</div>` : '');
   }
-  function box(t, cat){
+  function catBox(t, cat){
     const list = t.f[cat];
-    const body = list.length ? filesBox(list)
-      : `<div class="empty">Chưa có file</div><div class="hint">OneDrive: ${esc(t.pcDir)}\\${HINT[cat]}\\${esc(t.dir)}</div>`;
-    return `<div class="box"><h4>${CAT[cat]} <span class="cnt">${list.length}</span></h4>${body}</div>`;
+    const body = list.length ? filesView(list) : `<div class="empty">Chưa có file</div><div class="hint">Bỏ file vào OneDrive: ${esc(t.pcDir)}\\${HINT[cat]}\\${esc(t.dir)}</div>`;
+    return `<div class="box"><h4>${CAT[cat]} <small>${list.length} file</small></h4>${body}</div>`;
   }
-  function logHTML(list){
-    return list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép</div>';
-  }
+  const logView = list => list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép – thêm vào nhat-ky.csv</div>';
   const tel = s => s ? ` – <a href="tel:${esc(String(s).replace(/\s/g,''))}">${esc(s)}</a>` : '';
+  const steps = t => [['khaosat','Khảo sát'],['bbks','BBKS & ĐKCT'],['ketqua','Kết quả']].map(([k,l]) => `<span class="step ${t.done[k]?'done':''}">${t.done[k]?'✓ ':''}${l}</span>`).join(' ');
+  const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span>`;
+  const tramTable = list => '<div class="tblwrap"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
+    list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
 
-  function siteHTML(t){
-    const suco = /đã xảy ra/i.test(t.suCo||'');
-    const steps = STEPS.map(([k,l]) => `<span class="step ${t.done[k]?'done':''}">${t.done[k]?'✓ ':''}${l}</span>`).join('');
-    const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
-                  ['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChu)]]
-      .filter(r => r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
-    return `<div class="site" data-stt="${t.stt}">
-      <div class="site-head">
-        <div class="no">${esc(t.stt)}</div>
-        <div><div class="kh">${esc(t.khachHang)}</div>
-          <div class="meta"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span><span class="badge ${suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span></div></div>
-        <div class="right steps">${steps}<span class="chev">▶</span></div>
-      </div>
-      <div class="site-body">
-        <div class="cols">
-          <div class="box"><h4>Thông tin</h4><div class="info-grid">${info}</div></div>
-          <div class="box"><h4>Nhật ký <span class="cnt">${t.nhatKy.length} mục</span></h4>${logHTML(t.nhatKy)}</div>
-        </div>
-        <h2 style="margin-top:16px;font-size:14px">1. Khảo sát</h2>
-        <div class="cols">${box(t,'anh')}${box(t,'sodo')}</div>
-        <div class="cols" style="margin-top:14px">${box(t,'bbks')}${box(t,'ketqua')}</div>
-        ${t.f.khac.length ? `<div class="cols" style="margin-top:14px">${box(t,'khac')}</div>` : ''}
-      </div></div>`;
-  }
-
-  function looseHTML(pc){
-    const c = arr(D.chuaPhan).find(x => x.pc === pc); const l = c ? arr(c.files) : [];
-    if(!l.length) return '';
-    const groups = {}; l.forEach(x => (groups[x.cat] = groups[x.cat]||[]).push(x));
-    return `<details class="loose"><summary>Hồ sơ chung của ${esc(pc)} – chưa xếp vào trạm (${l.length} file)</summary>
-      <div class="note">Để file hiện đúng trạm: chuyển vào thư mục con có tên trạm, hoặc đặt tên file có từ khóa của trạm.</div>
-      <div class="cols">${Object.keys(groups).map(k => `<div class="box"><h4>${CAT[k]||k} <span class="cnt">${groups[k].length}</span></h4>${filesBox(groups[k])}</div>`).join('')}</div></details>`;
-  }
-
-  function nameTable(title, list, c1, c2){
-    list = arr(list);
-    const body = list.length ? '<div class="tblwrap"><table><thead><tr><th>#</th><th>'+c1+'</th><th>'+c2+'</th></tr></thead><tbody>' +
-      list.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>'
-      : '<div class="box"><div class="empty">Chưa có</div></div>';
-    return `<h2>${title}</h2>${body}`;
-  }
-
-  function render(){
-    let list = tram.filter(t => filterPC==='all' || t.pc===filterPC);
-    list.sort((a,b) => sortBy==='ngay' ? String(a.ngay).localeCompare(String(b.ngay)) || a.stt-b.stt : a.stt-b.stt);
-    const opened = new Set([...document.querySelectorAll('.site.open')].map(e => e.dataset.stt));
+  // ---------- Các trang ----------
+  function pageHome(){
     const n = k => tram.filter(t => t.done[k]).length;
-    let html = `<div class="stats">
-      <div class="stat"><b>${tram.length}</b><span>trạm, ${pcs.length} Công ty Điện lực</span></div>
-      <div class="stat"><b style="color:var(--warn)">${tram.filter(t=>/đã xảy ra/i.test(t.suCo||'')).length}</b><span>trạm đã xảy ra sự cố</span></div>
-      <div class="stat"><b>${n('khaosat')}/${tram.length}</b><span>đã có dữ liệu khảo sát</span></div>
-      <div class="stat"><b>${n('bbks')}/${tram.length}</b><span>đã có BBKS / Giấy ĐKCT</span></div>
-      <div class="stat"><b>${n('ketqua')}/${tram.length}</b><span>đã có kết quả khảo sát</span></div>
-    </div>
-    <div class="toolbar">
-      <button class="chip ${filterPC==='all'?'on':''}" data-pc="all">Tất cả</button>
-      ${pcs.map(p => `<button class="chip ${filterPC===p?'on':''}" data-pc="${esc(p)}">${esc(p)}</button>`).join('')}
-      <span class="sp"></span>
-      <label>Sắp xếp <select id="sortSel"><option value="stt">Theo STT</option><option value="ngay" ${sortBy==='ngay'?'selected':''}>Theo ngày làm</option></select></label>
-    </div>`;
+    const recent = tram.flatMap(t => t.nhatKy.map(x => Object.assign({tram:t}, x))).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,8);
     const chungLog = arr(D.nhatKyChung);
-    if(chungLog.length && filterPC==='all') html += `<div class="box" style="margin-bottom:12px"><h4>Nhật ký chung <span class="cnt">${chungLog.length} mục</span></h4>${logHTML(chungLog)}</div>`;
-
-    if(sortBy==='stt'){
-      html += [...new Set(list.map(t=>t.pc))].map(pc => {
-        const g = list.filter(t=>t.pc===pc), c = g[0];
-        return `<div class="pc-group"><h3>${esc(pc)} <small>· ${esc(c.lienHePC||'')}${c.sdtPC?' – '+esc(c.sdtPC):''}</small></h3>${g.map(siteHTML).join('')}${looseHTML(pc)}</div>`;
-      }).join('');
-    } else html += list.map(siteHTML).join('');
-
-    const ch = D.chung || {}, ns = ch.nhanSu || {}, cols = arr(ns.cols), rows = arr(ns.rows);
-    const nsTbl = rows.length ? '<div class="tblwrap"><table><thead><tr><th>#</th>' + cols.map(c=>`<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
-      rows.map((r,i)=>`<tr><td>${i+1}</td>` + cols.map(c=>`<td>${esc(r[c])}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
-    html += `<div class="chung"><div><h2>Danh sách nhân sự</h2>${nsTbl}${nameTable('Giấy tờ nhân sự ETSC', ch.giayToNS, 'Giấy tờ', 'Thời hạn ghi trên giấy')}</div>
-      <div>${nameTable('Giấy chứng nhận kiểm định / hiệu chuẩn thiết bị', ch.thietBi, 'Thiết bị', 'Ngày ghi trên GCN')}
-      <div class="note" style="margin-top:8px">Bản scan giấy tờ nhân sự và GCN lưu trên OneDrive (Tài liệu ETSC), không đưa lên trang công khai.</div></div></div>
-      <footer>Trang tự cập nhật từ thư mục OneDrive dự án PTNE.</footer>`;
-    app.innerHTML = html;
-    opened.forEach(s => { const e = app.querySelector(`.site[data-stt="${s}"]`); if(e) e.classList.add('open'); });
-    app.querySelectorAll('.chip').forEach(b => b.onclick = () => { filterPC = b.dataset.pc; render(); });
-    app.querySelector('#sortSel').onchange = e => { sortBy = e.target.value; render(); };
-    app.querySelectorAll('.site-head').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+    return `${menuBtn}<h1>Tổng quan</h1><div class="sub">Dự án phân tích sự cố PTNE · ETSC phối hợp các Công ty Điện lực · Cập nhật ${esc(D.capNhat||'—')}</div>
+      <div class="stats">
+        <div class="stat"><b>${tram.length}</b><span>trạm · ${pcs.length} Công ty Điện lực</span></div>
+        <div class="stat"><b style="color:var(--warn)">${tram.filter(t=>t.suco).length}</b><span>trạm đã xảy ra sự cố</span></div>
+        <div class="stat"><b>${n('khaosat')}/${tram.length}</b><span>đã có dữ liệu khảo sát</span></div>
+        <div class="stat"><b>${n('bbks')}/${tram.length}</b><span>đã có BBKS / Giấy ĐKCT</span></div>
+        <div class="stat"><b>${n('ketqua')}/${tram.length}</b><span>đã có kết quả khảo sát</span></div>
+      </div>
+      <h2>Lịch làm việc các trạm</h2>${tramTable(tram.slice().sort((a,b)=>String(a.ngay).localeCompare(String(b.ngay))||a.stt-b.stt))}
+      <div class="cols" style="margin-top:18px">
+        <div class="box"><h4>Nhật ký mới nhất</h4>${recent.length ? '<ul class="log">'+recent.map(x=>`<li><span class="t">${esc(x.t)} · <a href="#/tram/${x.tram.stt}">${esc(short(x.tram))}</a></span>${esc(x.nd)}</li>`).join('')+'</ul>' : '<div class="empty">Chưa có</div>'}</div>
+        ${chungLog.length ? `<div class="box"><h4>Nhật ký chung</h4>${logView(chungLog)}</div>` : ''}
+      </div>`;
   }
-  render();
+  function looseBody(p){
+    const g = {}; p.loose.forEach(x => (g[x.cat]=g[x.cat]||[]).push(x));
+    return `<div class="note" style="margin:-4px 0 10px">Để file hiện đúng trạm: chuyển vào thư mục con mang tên trạm, hoặc đặt tên file có từ khóa của trạm (danh-sach-tram.csv).</div>
+      <div class="cols">${Object.keys(g).map(k => `<div class="box"><h4>${CAT[k]||k} <small>${g[k].length} file</small></h4>${filesView(g[k])}</div>`).join('')}</div>`;
+  }
+  const pagePC = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc]])}<h1>${esc(p.pc)}</h1>
+      <div class="sub"><span>Liên hệ: ${esc(p.lienHe||'')}${tel(p.sdt)}</span><span>${p.tram.length} trạm</span></div>${tramTable(p.tram)}
+      ${p.loose.length ? `<h2>Hồ sơ chưa xếp vào trạm (${p.loose.length})</h2>${looseBody(p)}` : ''}`;
+  const pageLoose = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc,`#/pc/${p.key}`],['Chưa xếp vào trạm']])}<h1>Hồ sơ chưa xếp vào trạm</h1><div class="sub">${esc(p.pc)}</div>${looseBody(p)}`;
+
+  function pageTram(t, sec){
+    const p = pcs.find(x => x.pc===t.pc);
+    const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
+      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChu)]]
+      .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
+    const S = {
+      khaosat: `<h2>1. Khảo sát</h2><div class="cols">${catBox(t,'anh')}${catBox(t,'sodo')}</div>`,
+      bbks: `<h2>2. Biên bản hiện trường & Giấy đăng ký công tác</h2>${catBox(t,'bbks')}`,
+      ketqua: `<h2>3. Kết quả khảo sát</h2>${catBox(t,'ketqua')}`,
+      nhatky: `<h2>Nhật ký</h2><div class="box">${logView(t.nhatKy)}</div>`,
+    };
+    const body = sec && S[sec] ? S[sec] :
+      `<div class="cols"><div class="box"><h4>Thông tin trạm</h4><div class="info">${info}</div></div>
+        <div class="box"><h4>Nhật ký <small>${t.nhatKy.length} mục</small></h4>${logView(t.nhatKy)}</div></div>
+       ${S.khaosat}${S.bbks}${S.ketqua}${t.f.khac.length?`<h2>Tài liệu khác</h2>${catBox(t,'khac')}`:''}`;
+    const cr = [['Tổng quan','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`, sec?`#/tram/${t.stt}`:null]];
+    if(sec && SECNAME[sec]) cr.push([SECNAME[sec]]);
+    return `${menuBtn}${crumb(cr)}<h1>${esc(t.khachHang)}</h1>
+      <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>${body}`;
+  }
+
+  function docTable(list, showPerson){
+    if(!list.length) return '<div class="box"><div class="empty">Chưa có giấy tờ trong Tài liệu ETSC\\Nhân Sự</div></div>';
+    return '<div class="tblwrap"><table><thead><tr>' + (showPerson?'<th>Nhân sự</th>':'') + '<th>Loại giấy</th><th>Thời hạn ghi trên giấy</th><th>Tình trạng</th><th>Tên file</th></tr></thead><tbody>' +
+      list.map(d => `<tr>${showPerson?`<td><a href="#/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td class="fm">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+  function pageNS(){
+    const dash = '<span style="color:#c3c9c5">—</span>';
+    const mk = (p, l) => p.docs.some(d => d.loai === l) ? '✓' : dash;
+    const sum = etsc.map(p => `<tr class="click" onclick="location.hash='#/ns/${p.key}'"><td>${esc(p.name)}</td><td>${esc(p.donVi)}</td><td>${mk(p,'Thẻ an toàn điện')}</td><td>${mk(p,'Thẻ ATVSLĐ')}</td><td>${mk(p,'GCN huấn luyện ATLĐ')}</td></tr>`).join('');
+    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Nhân sự']])}<h1>Hồ sơ nhân sự ETSC</h1>
+      <div class="sub">Tổng hợp từ thư mục Tài liệu ETSC\\Nhân Sự trên OneDrive</div>
+      <div class="tblwrap"><table><thead><tr><th>Nhân sự</th><th>Đơn vị</th><th>Thẻ an toàn điện</th><th>Thẻ ATVSLĐ</th><th>GCN huấn luyện</th></tr></thead><tbody>${sum}</tbody></table></div>
+      <h2>Tất cả giấy tờ</h2>${docTable(etsc.flatMap(p => p.docs.map(d => Object.assign({p}, d))), true)}
+      <div class="note">Bản scan lưu trên OneDrive (Tài liệu ETSC), không đưa lên trang công khai. Thời hạn đọc từ tên file, dạng <i>TheATĐ-HoTen-MM.YYYY</i> hoặc <i>TheATLĐ-ATVSLĐ-HoTen-YYYY-MM.YYYY</i>.</div>`;
+  }
+  function pagePerson(p){
+    const r = p.row;
+    const info = r ? nsCols.map(c => r[c] ? `<div>${esc(c)}</div><div>${esc(r[c])}</div>` : '').join('') : `<div>Đơn vị</div><div>${esc(p.donVi)}</div>`;
+    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Nhân sự','#/ns'],[p.name]])}<h1>${esc(p.name)}</h1><div class="sub">${esc(p.donVi)}</div>
+      <div class="cols"><div class="box"><h4>Thông tin</h4><div class="info">${info}</div></div></div>
+      <h2>Thẻ an toàn điện, thẻ ATVSLĐ, chứng nhận huấn luyện</h2>${docTable(p.docs, false)}`;
+  }
+  function pageTB(){
+    const rows = thietBi.length ? '<div class="tblwrap"><table><thead><tr><th>#</th><th>Thiết bị</th><th>Ngày ghi trên GCN</th></tr></thead><tbody>' +
+      thietBi.map((x,i) => `<tr><td>${i+1}</td><td>${esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
+    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Thiết bị']])}<h1>Thiết bị – Giấy chứng nhận kiểm định / hiệu chuẩn</h1>
+      <div class="sub">Tổng hợp từ thư mục Tài liệu ETSC\\Thiết bị trên OneDrive</div>${rows}<div class="note">Kiểm tra GCN còn hiệu lực trước ngày làm việc tại trạm.</div>`;
+  }
+  function pageDSNS(){
+    const t = nsRows.length ? '<div class="tblwrap"><table><thead><tr><th>#</th>' + nsCols.map(c=>`<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      nsRows.map((r,i) => `<tr><td>${i+1}</td>` + nsCols.map(c=>`<td>${esc(r[c])}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có – điền nhan-su.csv</div></div>';
+    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Nhân sự đi hiện trường']])}<h1>Nhân sự đi hiện trường</h1><div class="sub">ETSC và MiTEX · từ file nhan-su.csv</div>${t}`;
+  }
+
+  // ---------- Điều hướng (#/...) ----------
+  function route(){
+    const parts = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
+    let html, sel = 'home';
+    if(parts[0]==='tram'){
+      const t = tram.find(x => String(x.stt)===parts[1]);
+      if(t){ html = pageTram(t, parts[2]); sel = parts[2] && SECNAME[parts[2]] ? `t${t.stt}-${parts[2]}` : `t${t.stt}`; }
+    } else if(parts[0]==='pc'){
+      const p = pcs.find(x => x.key===parts[1]);
+      if(p){ const lo = parts[2]==='loose'; html = lo ? pageLoose(p) : pagePC(p); sel = lo ? `pc-${p.key}-loose` : `pc-${p.key}`; }
+    } else if(parts[0]==='ns'){
+      if(parts[1]){ const p = etsc.find(x => x.key===parts[1]); if(p){ html = pagePerson(p); sel = `ns-${p.key}`; } }
+      else { html = pageNS(); sel = 'etsc-ns'; }
+    } else if(parts[0]==='thietbi'){ html = pageTB(); sel = 'etsc-tb'; }
+    else if(parts[0]==='dsns'){ html = pageDSNS(); sel = 'ds-ns'; }
+    if(!html){ html = pageHome(); sel = 'home'; }
+    main.innerHTML = html; main.scrollTop = 0; window.scrollTo(0,0);
+    select(sel);
+  }
+  buildTree();
+  window.addEventListener('hashchange', route);
+  route();
 })();
 </script>
 </body>
