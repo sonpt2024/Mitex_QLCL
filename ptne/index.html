@@ -101,6 +101,8 @@
   .slog{list-style:none;margin:6px 0 0;padding:0}
   .slog li{font-size:12.5px;padding:3px 0;border-top:1px dashed #eceeec}
   .slog .t{color:var(--muted);font-size:11.5px;margin-right:6px}
+  .step.part{border-color:#e6c97a;background:var(--amber-soft);color:var(--amber)}
+  li.part .sstat{color:var(--amber)}
   .step.skip{background:#f3f4f3;color:#9aa39e;text-decoration:line-through}
   /* ghi chú */
   .note-card{border-top:1px solid var(--line);padding:11px 0 4px}
@@ -152,7 +154,7 @@
 
   // 3 bước công việc: tự "Xong" khi có file; cột Bước 1/2/3 trong danh-sach-tram.csv ghi "Không thực hiện ..." để bỏ qua
   const STEPS = [
-    { k:'b1', n:1, name:'Khảo sát', short:'Khảo sát', cats:['sodo','anh'] },
+    { k:'b1', n:1, name:'Khảo sát', short:'Khảo sát', cats:['anh'], partial:['sodo'] },
     { k:'b2', n:2, name:'Lập BB KSHT, Giấy đăng ký công tác', short:'BB & Giấy ĐK', cats:['bbks'] },
     { k:'b3', n:3, name:'Thực hiện & kết quả (biểu mẫu KQ)', short:'Thực hiện & KQ', cats:['ketqua'] },
   ];
@@ -160,12 +162,12 @@
   const SUB = [['sodo','Sơ đồ 1 sợi'],['anh','Ảnh khảo sát ban đầu'],['bbks','BB KS & Giấy ĐKCT'],['ketqua','Kết quả khảo sát'],['nhatky','Nhật ký'],['ghichu','Ghi chú']];
   const SECNAME = Object.fromEntries(SUB);
   const fmtD = s => { const m = String(s||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? `${m[3].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[1]}` : String(s||''); };
-  const CAT = { anh:'Ảnh khảo sát ban đầu', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản khảo sát hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (biểu mẫu KQ – EVNHCMC)', khac:'Tài liệu khác' };
-  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát', khac:'' };
+  const CAT = { anh:'Ảnh khảo sát ban đầu', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản khảo sát hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (biểu mẫu KQ – EVNHCMC)', khac:'Tài liệu khác', goc:'Bản nháp (thư mục gốc PTNE) – chưa tính hoàn thành' };
+  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát', khac:'', goc:'' };
 
   // ---------- Dữ liệu trạm ----------
   const tram = arr(D.tram).map(t => {
-    const f = {anh:[],sodo:[],bbks:[],ketqua:[],khac:[]};
+    const f = {anh:[],sodo:[],bbks:[],ketqua:[],khac:[],goc:[]};
     arr(t.files).forEach(x => (f[x.cat]||f.khac).push(x));
     const b = t.buoc || {};
     let curSet = false;
@@ -176,8 +178,9 @@
       if(/^kh[oô]ng/i.test(v)){ s = 'skip'; note = v.replace(/^kh[oô]ng\s*(th[uự]c\s*hi[eệ]n)?\s*[-–:,]?\s*/i,''); }
       else if(files.length){ s = 'done'; note = v; }
       else if(v){ s = 'done'; note = v; }
+      else if(S.partial && S.partial.some(c => f[c].length)){ s = 'part'; note = 'Đã có ' + S.partial.map(c => c==='sodo'?'sơ đồ 1 sợi':c).join(', ') + ', chưa có ảnh khảo sát'; }
       else s = 'todo';
-      if(s==='todo' && !curSet){ s = 'cur'; curSet = true; }
+      if((s==='todo'||s==='part') && !curSet){ if(s==='todo') s = 'cur'; curSet = true; }
       return Object.assign({}, S, { s, note, files: files.length, last });
     });
     const done = Object.fromEntries(st.map(x => [x.k, x.s==='done'||x.s==='skip']));
@@ -295,7 +298,7 @@
   }
   const logView = list => list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép – thêm vào nhat-ky.csv</div>';
   const tel = s => s ? ` – <a href="tel:${esc(String(s).replace(/\s/g,''))}">${esc(s)}</a>` : '';
-  const steps = t => t.st.map(x => `<span class="step ${x.s==='done'?'done':x.s==='skip'?'skip':''}" title="${esc(x.s==='skip'?'Không thực hiện '+x.note:x.note)}">${x.s==='done'?'✓ ':''}${x.short}</span>`).join(' ');
+  const steps = t => t.st.map(x => `<span class="step ${x.s==='done'?'done':x.s==='skip'?'skip':x.s==='part'?'part':''}" title="${esc(x.s==='skip'?'Không thực hiện '+x.note:x.note)}">${x.s==='done'?'✓ ':''}${x.short}</span>`).join(' ');
   const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span>`;
   const tramTable = list => '<div class="tblwrap"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
     list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
@@ -337,9 +340,10 @@
       let stat;
       if(x.s==='done') stat = '✓ Xong' + (x.files ? ` · ${fmtD(x.last)} · ${x.files} file` : '') + (x.note ? ` · ${esc(x.note)}` : '');
       else if(x.s==='skip') stat = 'Không thực hiện' + (x.note ? ` – ${esc(x.note)}` : '');
+      else if(x.s==='part') stat = 'Đang thực hiện – ' + esc(x.note);
       else stat = x.s==='cur' ? 'Đang chờ thực hiện' : 'Chưa thực hiện';
       const icon = x.s==='done' ? '✓' : x.s==='skip' ? '–' : x.n;
-      return `<li class="${x.s}"><span class="sic">${icon}</span><div class="sname">${x.n}. ${x.name}</div><div class="sstat">${stat}</div>
+      return `<li class="${x.s==='part'?'cur part':x.s}"><span class="sic">${icon}</span><div class="sname">${x.n}. ${x.name}</div><div class="sstat">${stat}</div>
         ${lg.length ? '<ul class="slog">' + lg.map(l => `<li><span class="t">${esc(fmtD(l.t))}${l.nguoi?' · '+esc(l.nguoi):''}</span>${esc(l.nd)}</li>`).join('') + '</ul>' : ''}</li>`;
     }).join('');
     const other = logs.filter(l => !used.has(l));
@@ -362,7 +366,7 @@
       ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChuText)]]
       .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
     const left = `<div class="box" id="s-info"><h3>Thông tin trạm</h3><div class="info">${info}</div></div>
-      ${catBox(t,'sodo')}${catBox(t,'anh')}${catBox(t,'bbks')}${catBox(t,'ketqua')}${t.f.khac.length?catBox(t,'khac'):''}`;
+      ${catBox(t,'sodo')}${catBox(t,'anh')}${catBox(t,'bbks')}${catBox(t,'ketqua')}${t.f.khac.length?catBox(t,'khac'):''}${t.f.goc.length?catBox(t,'goc'):''}`;
     const cr = [['Tổng quan','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`]];
     return `${menuBtn}${crumb(cr)}<h1>${esc(t.khachHang)}</h1>
       <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>
