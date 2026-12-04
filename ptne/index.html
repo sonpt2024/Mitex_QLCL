@@ -198,7 +198,7 @@
   }).sort((a,b) => a.stt-b.stt);
   const pcs = [...new Set(tram.map(t => t.pc))].map(pc => {
     const ts = tram.filter(t => t.pc===pc), c = arr(D.chuaPhan).find(x => x.pc===pc);
-    return { pc, key: norm(pc), tram: ts, loose: c ? arr(c.files) : [], lienHe: ts[0].lienHePC, sdt: ts[0].sdtPC };
+    return { pc, key: norm(pc), tram: ts, pcDir: ts[0].pcDir, loose: c ? arr(c.files) : [], thongTin: c ? arr(c.thongTin) : [], lienHe: ts[0].lienHePC, sdt: ts[0].sdtPC };
   });
 
   // ---------- Hồ sơ nhân sự ETSC: nhóm giấy tờ theo người (đọc từ tên file) ----------
@@ -253,7 +253,7 @@
     let h = `<div class="brand"><b>Nhật ký PTNE</b><span>Khảo sát, thí nghiệm TU 22 kV MiTEX<br>Cập nhật: ${esc(D.capNhat||'—')}</span></div>`;
     h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">Tổng quan</span>') + '</ul><div class="sec">Công ty Điện lực</div><ul class="tree">';
     pcs.forEach(p => {
-      const kids = p.tram.map(t => {
+      const kids = node(`pc-${p.key}-ttc`, `#/pc/${p.key}/ttc`, '<span class="lbl">📁 Thông tin chung</span>', cnt(p.thongTin.length)) + p.tram.map(t => {
         const nOf = k => k==='nhatky' ? t.nhatKy.length : k==='ghichu' ? t.ghiChu.length : t.f[k].length;
         const sub = SUB.map(([k,l]) => node(`t${t.stt}-${k}`, `#/tram/${t.stt}/${k}`, `<span class="lbl">${l}</span>`, cnt(nOf(k)))).join('');
         const nDone = Object.values(t.done).filter(Boolean).length;
@@ -338,8 +338,11 @@
       <div class="cols">${Object.keys(g).map(k => `<div class="box"><h4>${CAT[k]||k} <small>${g[k].length} file</small></h4>${filesView(g[k])}</div>`).join('')}</div>`;
   }
   const pagePC = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc]])}<h1>${esc(p.pc)}</h1>
-      <div class="sub"><span>Liên hệ: ${esc(p.lienHe||'')}${tel(p.sdt)}</span><span>${p.tram.length} trạm</span></div>${tramTable(p.tram)}
+      <div class="sub"><span>Liên hệ: ${esc(p.lienHe||'')}${tel(p.sdt)}</span><span>${p.tram.length} trạm</span></div>${ttcBox(p)}<h2>Các trạm</h2>${tramTable(p.tram)}
       ${p.loose.length ? `<h2>Hồ sơ chưa xếp vào trạm (${p.loose.length})</h2>${looseBody(p)}` : ''}`;
+  const ttcBox = p => `<div class="box" id="s-ttc"><h3>Thông tin chung – văn bản PC, thông tin các trạm <small>${p.thongTin.length} file</small></h3>
+      ${p.thongTin.length ? filesView(p.thongTin) : `<div class="empty">Chưa có file</div>`}<div class="hint">OneDrive: ${esc(p.pcDir)}\\Thông tin chung</div></div>`;
+  const pageTTC = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc,`#/pc/${p.key}`],['Thông tin chung']])}<h1>Thông tin chung</h1><div class="sub">${esc(p.pc)} · văn bản PC, thông tin các trạm</div>${ttcBox(p)}`;
   const pageLoose = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc,`#/pc/${p.key}`],['Chưa xếp vào trạm']])}<h1>Hồ sơ chưa xếp vào trạm</h1><div class="sub">${esc(p.pc)}</div>${looseBody(p)}`;
 
   function stepsBox(t){
@@ -375,7 +378,7 @@
     const p = pcs.find(x => x.pc===t.pc);
     const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
       ['Mã KH', esc(t.maKH)],['Liên hệ KH', (t.lienHeKH||t.sdtKH) ? esc(t.lienHeKH||'')+tel(t.sdtKH) : ''],
-      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChuText)]]
+      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Văn bản PC', p.thongTin.length ? `<a href="#/pc/${p.key}/ttc">${p.thongTin.length} file – Thông tin chung ${esc(t.pc)}</a>` : ''],['Ghi chú', esc(t.ghiChuText)]]
       .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
     const left = `<div class="box" id="s-info"><h3>Thông tin trạm</h3><div class="info">${info}</div></div>
       ${catBox(t,'sodo')}${catBox(t,'anh')}${catBox(t,'bbks')}${catBox(t,'ketqua')}${t.f.khac.length?catBox(t,'khac'):''}${t.f.goc.length?catBox(t,'goc'):''}`;
@@ -429,7 +432,7 @@
       if(t){ html = pageTram(t); const sc = parts[2] && SECNAME[parts[2]] ? parts[2] : null; sel = sc ? `t${t.stt}-${sc}` : `t${t.stt}`; scrollTo_ = sc; }
     } else if(parts[0]==='pc'){
       const p = pcs.find(x => x.key===parts[1]);
-      if(p){ const lo = parts[2]==='loose'; html = lo ? pageLoose(p) : pagePC(p); sel = lo ? `pc-${p.key}-loose` : `pc-${p.key}`; }
+      if(p){ const lo = parts[2]==='loose', tt = parts[2]==='ttc'; html = tt ? pageTTC(p) : lo ? pageLoose(p) : pagePC(p); sel = tt ? `pc-${p.key}-ttc` : lo ? `pc-${p.key}-loose` : `pc-${p.key}`; }
     } else if(parts[0]==='ns'){
       if(parts[1]){ const p = etsc.find(x => x.key===parts[1]); if(p){ html = pagePerson(p); sel = `ns-${p.key}`; } }
       else { html = pageNS(); sel = 'etsc-ns'; }
