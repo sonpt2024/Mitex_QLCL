@@ -101,6 +101,8 @@
   .slog{list-style:none;margin:6px 0 0;padding:0}
   .slog li{font-size:12.5px;padding:3px 0;border-top:1px dashed #eceeec}
   .slog .t{color:var(--muted);font-size:11.5px;margin-right:6px}
+  .alert{background:var(--amber-soft);border:1px solid #efd9a3;color:#6b4a00;border-radius:8px;padding:8px 12px;margin:-6px 0 16px;font-size:13px}
+  .tnote{color:var(--amber);font-size:12px;margin-top:2px}
   .step.part{border-color:#e6c97a;background:var(--amber-soft);color:var(--amber)}
   li.part .sstat{color:var(--amber)}
   .step.skip{background:#f3f4f3;color:#9aa39e;text-decoration:line-through}
@@ -161,6 +163,14 @@
   // Mục con trên cây menu / neo cuộn trong trang trạm
   const SUB = [['sodo','Sơ đồ 1 sợi'],['anh','Ảnh khảo sát ban đầu'],['bbks','BB KS & Giấy ĐKCT'],['ketqua','Kết quả khảo sát'],['nhatky','Nhật ký'],['ghichu','Ghi chú']];
   const SECNAME = Object.fromEntries(SUB);
+  // Cột Bước: có "không / ko / bỏ qua" -> không thực hiện; bắt đầu bằng "Xong / Đã / ngày" -> xong; chữ khác -> chỉ là ghi chú
+  const SKIP_RE = /(^|[\s(\-–,])(không|khong|ko|k)(?=[\s.,)]|$)|bỏ qua|bo qua/i;
+  const DONE_RE = /^\s*(xong|đã|hoàn thành|hoan thanh|\d{1,2}[\/\-.]\d{1,2})/i;
+  // Ngày: nhận yyyy-mm-dd, dd/mm/yyyy, dd-mm-yy (Excel) -> khóa sắp xếp yyyy-mm-dd
+  const dkey = s => { s = String(s||'').trim(); let m;
+    if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    if((m = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))) { const y = m[3].length===2 ? '20'+m[3] : m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+    return '9999-' + s; };
   const fmtD = s => { const m = String(s||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? `${m[3].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[1]}` : String(s||''); };
   const CAT = { anh:'Ảnh khảo sát ban đầu', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản khảo sát hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (biểu mẫu KQ – EVNHCMC)', khac:'Tài liệu khác', goc:'Bản nháp (thư mục gốc PTNE) – chưa tính hoàn thành' };
   const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát', khac:'', goc:'' };
@@ -175,11 +185,11 @@
       const v = String(b[S.k]||'').trim(), files = S.cats.flatMap(c => f[c]);
       const last = files.map(x => x.mtime).sort().pop() || '';
       let s, note = '';
-      if(/^kh[oô]ng/i.test(v)){ s = 'skip'; note = v.replace(/^kh[oô]ng\s*(th[uự]c\s*hi[eệ]n)?\s*[-–:,]?\s*/i,''); }
+      if(SKIP_RE.test(v)){ s = 'skip'; note = v; }
       else if(files.length){ s = 'done'; note = v; }
-      else if(v){ s = 'done'; note = v; }
-      else if(S.partial && S.partial.some(c => f[c].length)){ s = 'part'; note = 'Đã có ' + S.partial.map(c => c==='sodo'?'sơ đồ 1 sợi':c).join(', ') + ', chưa có ảnh khảo sát'; }
-      else s = 'todo';
+      else if(DONE_RE.test(v)){ s = 'done'; note = v; }
+      else if(S.partial && S.partial.some(c => f[c].length)){ s = 'part'; note = 'Đã có ' + S.partial.map(c => c==='sodo'?'sơ đồ 1 sợi':c).join(', ') + ', chưa có ảnh khảo sát' + (v ? ' · ' + v : ''); }
+      else { s = 'todo'; note = v; }
       if((s==='todo'||s==='part') && !curSet){ if(s==='todo') s = 'cur'; curSet = true; }
       return Object.assign({}, S, { s, note, files: files.length, last });
     });
@@ -301,7 +311,7 @@
   const steps = t => t.st.map(x => `<span class="step ${x.s==='done'?'done':x.s==='skip'?'skip':x.s==='part'?'part':''}" title="${esc(x.s==='skip'?'Không thực hiện '+x.note:x.note)}">${x.s==='done'?'✓ ':''}${x.short}</span>`).join(' ');
   const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span>`;
   const tramTable = list => '<div class="tblwrap"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
-    list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
+    list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
 
   // ---------- Các trang ----------
   function pageHome(){
@@ -316,7 +326,7 @@
         <div class="stat"><b>${n('b2')}/${tram.length}</b><span>xong bước 2 – BB, Giấy ĐK</span></div>
         <div class="stat"><b>${n('b3')}/${tram.length}</b><span>xong bước 3 – Thực hiện & KQ</span></div>
       </div>
-      <h2>Lịch làm việc các trạm</h2>${tramTable(tram.slice().sort((a,b)=>String(a.ngay).localeCompare(String(b.ngay))||a.stt-b.stt))}
+      <h2>Lịch làm việc các trạm</h2>${tramTable(tram.slice().sort((a,b)=>dkey(a.ngay).localeCompare(dkey(b.ngay))||a.stt-b.stt))}
       <div class="cols" style="margin-top:18px">
         <div class="box"><h4>Nhật ký mới nhất</h4>${recent.length ? '<ul class="log">'+recent.map(x=>`<li><span class="t">${esc(x.t)} · <a href="#/tram/${x.tram.stt}">${esc(short(x.tram))}</a></span>${esc(x.nd)}</li>`).join('')+'</ul>' : '<div class="empty">Chưa có</div>'}</div>
         ${chungLog.length ? `<div class="box"><h4>Nhật ký chung</h4>${logView(chungLog)}</div>` : ''}
@@ -340,6 +350,7 @@
       let stat;
       if(x.s==='done') stat = '✓ Xong' + (x.files ? ` · ${fmtD(x.last)} · ${x.files} file` : '') + (x.note ? ` · ${esc(x.note)}` : '');
       else if(x.s==='skip') stat = 'Không thực hiện' + (x.note ? ` – ${esc(x.note)}` : '');
+      else if(x.note && x.s!=='part') stat = (x.s==='cur' ? 'Đang chờ thực hiện' : 'Chưa thực hiện') + ` – ${esc(x.note)}`;
       else if(x.s==='part') stat = 'Đang thực hiện – ' + esc(x.note);
       else stat = x.s==='cur' ? 'Đang chờ thực hiện' : 'Chưa thực hiện';
       const icon = x.s==='done' ? '✓' : x.s==='skip' ? '–' : x.n;
@@ -363,6 +374,7 @@
   function pageTram(t, sec){
     const p = pcs.find(x => x.pc===t.pc);
     const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
+      ['Mã KH', esc(t.maKH)],['Liên hệ KH', (t.lienHeKH||t.sdtKH) ? esc(t.lienHeKH||'')+tel(t.sdtKH) : ''],
       ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChuText)]]
       .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
     const left = `<div class="box" id="s-info"><h3>Thông tin trạm</h3><div class="info">${info}</div></div>
@@ -370,6 +382,7 @@
     const cr = [['Tổng quan','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`]];
     return `${menuBtn}${crumb(cr)}<h1>${esc(t.khachHang)}</h1>
       <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>
+      ${t.ghiChuText ? `<div class="alert">⚠ ${esc(t.ghiChuText)}</div>` : ''}
       <div class="tgrid"><div class="tcol">${left}</div><div class="tcol tright">${stepsBox(t)}${notesBox(t)}</div></div>`;
   }
 
