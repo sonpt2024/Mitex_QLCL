@@ -77,6 +77,54 @@
   .tblwrap{border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
   .note{color:var(--muted);font-size:12px;margin-top:8px}
   .menu-btn{display:none}
+  /* trang trạm 2 cột */
+  .tgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .tcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .tright{position:sticky;top:0;max-height:calc(100vh - 40px);overflow-y:auto;padding-bottom:4px}
+  .box h3{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .box h3 small{font-weight:400;color:var(--muted);font-size:12px}
+  .flash{animation:flash 1.4s ease}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 3px #7cc4a3}100%{box-shadow:var(--shadow)}}
+  /* nhật ký 3 bước */
+  .steps3{list-style:none;margin:0;padding:0}
+  .steps3>li{position:relative;padding:0 0 16px 38px}
+  .steps3>li:not(:last-child):before{content:"";position:absolute;left:13px;top:28px;bottom:2px;width:2px;background:var(--line)}
+  .steps3>li.done:not(:last-child):before{background:#9fd0b8}
+  .sic{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--muted)}
+  li.done .sic{background:var(--accent);border-color:var(--accent);color:#fff}
+  li.skip .sic{background:#eef0ee;border-color:#d5dad6;color:#9aa39e}
+  li.cur .sic{border-color:var(--accent);color:var(--accent)}
+  .sname{font-weight:600;font-size:13.5px;padding-top:4px}
+  li.skip .sname{color:#8b948f;text-decoration:line-through}
+  .sstat{font-size:12px;color:var(--muted);margin-top:1px}
+  li.done .sstat{color:var(--accent)}
+  .slog{list-style:none;margin:6px 0 0;padding:0}
+  .slog li{font-size:12.5px;padding:3px 0;border-top:1px dashed #eceeec}
+  .slog .t{color:var(--muted);font-size:11.5px;margin-right:6px}
+  .step.skip{background:#f3f4f3;color:#9aa39e;text-decoration:line-through}
+  /* ghi chú */
+  .note-card{border-top:1px solid var(--line);padding:11px 0 4px}
+  .note-card:first-of-type{border-top:0;padding-top:2px}
+  .note-card .nd{font-size:11.5px;color:var(--muted)}
+  .note-card .tt{font-weight:600;font-size:13.5px;margin:1px 0 4px}
+  .note-card .tx{font-size:13px;white-space:pre-wrap;margin-bottom:8px}
+  .note-card .gal{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+  /* xem ảnh */
+  .lb-ov{position:fixed;inset:0;background:rgba(10,14,12,.94);z-index:50;display:none;flex-direction:column;user-select:none}
+  .lb-ov.on{display:flex}
+  .lb-top{display:flex;align-items:center;gap:14px;padding:10px 16px;color:#d8e2dd;font-size:13px}
+  .lb-top .cap{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-top a,.lb-top button{color:#d8e2dd;background:none;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer;text-decoration:none}
+  .lb-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 64px 20px}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font-size:28px;cursor:pointer}
+  .lb-nav:hover{background:rgba(255,255,255,.2)}
+  .lb-prev{left:8px} .lb-next{right:8px}
+  .lb-strip{display:flex;gap:6px;overflow-x:auto;padding:0 16px 14px;justify-content:center}
+  .lb-strip img{width:64px;height:48px;object-fit:cover;border-radius:4px;opacity:.45;cursor:pointer;border:2px solid transparent;flex:0 0 auto}
+  .lb-strip img.cur{opacity:1;border-color:#7cc4a3}
+  @media (max-width:1100px){.tgrid{grid-template-columns:1fr}.tright{position:static;max-height:none;overflow:visible}}
+  @media (max-width:600px){.lb-stage{padding:0 0 12px}.lb-nav{display:none}.lb-strip{justify-content:flex-start}}
   @media (max-width:860px){
     .layout{grid-template-columns:1fr;height:auto}
     aside{display:none;position:fixed;inset:0 20% 0 0;z-index:5;box-shadow:4px 0 20px rgba(0,0,0,.3)}
@@ -91,7 +139,7 @@
   <aside id="side"></aside>
   <main id="main"></main>
 </div>
-<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>');</script>
+<script src="data.js"></script>
 <script>
 (function(){
   const D = window.NK_DATA, side = document.getElementById('side'), main = document.getElementById('main');
@@ -102,17 +150,38 @@
   const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
   const norm = s => String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
-  const SECT = [['khaosat','Khảo sát',['anh','sodo']],['bbks','Biên bản & Giấy ĐKCT',['bbks']],['ketqua','Kết quả khảo sát',['ketqua']]];
-  const SECNAME = {khaosat:'Khảo sát', bbks:'Biên bản & Giấy ĐKCT', ketqua:'Kết quả khảo sát', nhatky:'Nhật ký'};
-  const CAT = { anh:'Ảnh hiện trường', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản hiện trường, Giấy đăng ký công tác, phiếu đề nghị', ketqua:'Kết quả khảo sát (mẫu EVNHCMC)', khac:'Tài liệu khác' };
+  // 3 bước công việc: tự "Xong" khi có file; cột Bước 1/2/3 trong danh-sach-tram.csv ghi "Không thực hiện ..." để bỏ qua
+  const STEPS = [
+    { k:'b1', n:1, name:'Khảo sát', short:'Khảo sát', cats:['sodo','anh'] },
+    { k:'b2', n:2, name:'Lập BB KSHT, Giấy đăng ký công tác', short:'BB & Giấy ĐK', cats:['bbks'] },
+    { k:'b3', n:3, name:'Thực hiện & kết quả (biểu mẫu KQ)', short:'Thực hiện & KQ', cats:['ketqua'] },
+  ];
+  // Mục con trên cây menu / neo cuộn trong trang trạm
+  const SUB = [['sodo','Sơ đồ 1 sợi'],['anh','Ảnh khảo sát ban đầu'],['bbks','BB KS & Giấy ĐKCT'],['ketqua','Kết quả khảo sát'],['nhatky','Nhật ký'],['ghichu','Ghi chú']];
+  const SECNAME = Object.fromEntries(SUB);
+  const fmtD = s => { const m = String(s||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? `${m[3].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[1]}` : String(s||''); };
+  const CAT = { anh:'Ảnh khảo sát ban đầu', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản khảo sát hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (biểu mẫu KQ – EVNHCMC)', khac:'Tài liệu khác' };
   const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát', khac:'' };
 
   // ---------- Dữ liệu trạm ----------
   const tram = arr(D.tram).map(t => {
     const f = {anh:[],sodo:[],bbks:[],ketqua:[],khac:[]};
     arr(t.files).forEach(x => (f[x.cat]||f.khac).push(x));
-    const done = { khaosat: f.anh.length+f.sodo.length>0, bbks: f.bbks.length>0, ketqua: f.ketqua.length>0 };
-    return Object.assign(t, { f, done, nhatKy: arr(t.nhatKy), suco: /đã xảy ra/i.test(t.suCo||'') });
+    const b = t.buoc || {};
+    let curSet = false;
+    const st = STEPS.map(S => {
+      const v = String(b[S.k]||'').trim(), files = S.cats.flatMap(c => f[c]);
+      const last = files.map(x => x.mtime).sort().pop() || '';
+      let s, note = '';
+      if(/^kh[oô]ng/i.test(v)){ s = 'skip'; note = v.replace(/^kh[oô]ng\s*(th[uự]c\s*hi[eệ]n)?\s*[-–:,]?\s*/i,''); }
+      else if(files.length){ s = 'done'; note = v; }
+      else if(v){ s = 'done'; note = v; }
+      else s = 'todo';
+      if(s==='todo' && !curSet){ s = 'cur'; curSet = true; }
+      return Object.assign({}, S, { s, note, files: files.length, last });
+    });
+    const done = Object.fromEntries(st.map(x => [x.k, x.s==='done'||x.s==='skip']));
+    return Object.assign(t, { f, st, done, nhatKy: arr(t.nhatKy), ghiChuText: t.moTa || '', ghiChu: arr(t.ghiChu), suco: /đã xảy ra/i.test(t.suCo||'') });
   }).sort((a,b) => a.stt-b.stt);
   const pcs = [...new Set(tram.map(t => t.pc))].map(pc => {
     const ts = tram.filter(t => t.pc===pc), c = arr(D.chuaPhan).find(x => x.pc===pc);
@@ -172,8 +241,8 @@
     h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">Tổng quan</span>') + '</ul><div class="sec">Công ty Điện lực</div><ul class="tree">';
     pcs.forEach(p => {
       const kids = p.tram.map(t => {
-        const sub = SECT.map(([k,l,cats]) => node(`t${t.stt}-${k}`, `#/tram/${t.stt}/${k}`, `<span class="lbl">${l}</span>`, cnt(cats.reduce((s,c)=>s+t.f[c].length,0)))).join('')
-          + node(`t${t.stt}-nhatky`, `#/tram/${t.stt}/nhatky`, '<span class="lbl">Nhật ký</span>', cnt(t.nhatKy.length));
+        const nOf = k => k==='nhatky' ? t.nhatKy.length : k==='ghichu' ? t.ghiChu.length : t.f[k].length;
+        const sub = SUB.map(([k,l]) => node(`t${t.stt}-${k}`, `#/tram/${t.stt}/${k}`, `<span class="lbl">${l}</span>`, cnt(nOf(k)))).join('');
         const nDone = Object.values(t.done).filter(Boolean).length;
         return node(`t${t.stt}`, `#/tram/${t.stt}`, `<span class="dot ${t.suco?'red':'grey'}" title="${esc(t.suCo)}"></span><span class="lbl">${String(t.stt).padStart(2,'0')} · ${esc(short(t))}</span>`,
           nDone===3 ? '<span class="ok">✓</span>' : `<span class="cnt">${nDone}/3</span>`, sub);
@@ -211,19 +280,22 @@
   const menuBtn = '<button class="menu-btn" onclick="document.body.classList.add(\'side-on\')">☰ Menu</button>';
   const crumb = parts => `<div class="crumb">${parts.map(([l,h]) => h?`<a href="${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
   const fileList = list => '<ul class="flist">' + list.map(x => `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>';
+  // Nhóm ảnh cho bộ xem ảnh (bấm ảnh -> xem to, ‹ › chuyển ảnh)
+  const LB = {}; let lbSeq = 0;
   function filesView(list){
     const imgs = list.filter(x=>x.img), other = list.filter(x=>!x.img);
-    return (imgs.length ? '<div class="gal">' + imgs.map(x => `<a href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt=""></a>`).join('') + '</div>' : '')
+    const g = 'g' + (++lbSeq); LB[g] = imgs;
+    return (imgs.length ? '<div class="gal">' + imgs.map((x,i) => `<a class="lb" data-g="${g}" data-i="${i}" href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt=""></a>`).join('') + '</div>' : '')
          + (other.length ? `<div style="margin-top:${imgs.length?10:0}px">${fileList(other)}</div>` : '');
   }
   function catBox(t, cat){
     const list = t.f[cat];
     const body = list.length ? filesView(list) : `<div class="empty">Chưa có file</div><div class="hint">Bỏ file vào OneDrive: ${esc(t.pcDir)}\\${HINT[cat]}\\${esc(t.dir)}</div>`;
-    return `<div class="box"><h4>${CAT[cat]} <small>${list.length} file</small></h4>${body}</div>`;
+    return `<div class="box" id="s-${cat}"><h3>${CAT[cat]} <small>${list.length} file</small></h3>${body}</div>`;
   }
   const logView = list => list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép – thêm vào nhat-ky.csv</div>';
   const tel = s => s ? ` – <a href="tel:${esc(String(s).replace(/\s/g,''))}">${esc(s)}</a>` : '';
-  const steps = t => [['khaosat','Khảo sát'],['bbks','BBKS & ĐKCT'],['ketqua','Kết quả']].map(([k,l]) => `<span class="step ${t.done[k]?'done':''}">${t.done[k]?'✓ ':''}${l}</span>`).join(' ');
+  const steps = t => t.st.map(x => `<span class="step ${x.s==='done'?'done':x.s==='skip'?'skip':''}" title="${esc(x.s==='skip'?'Không thực hiện '+x.note:x.note)}">${x.s==='done'?'✓ ':''}${x.short}</span>`).join(' ');
   const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(t.suCo)}</span>`;
   const tramTable = list => '<div class="tblwrap"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
     list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
@@ -237,9 +309,9 @@
       <div class="stats">
         <div class="stat"><b>${tram.length}</b><span>trạm · ${pcs.length} Công ty Điện lực</span></div>
         <div class="stat"><b style="color:var(--warn)">${tram.filter(t=>t.suco).length}</b><span>trạm đã xảy ra sự cố</span></div>
-        <div class="stat"><b>${n('khaosat')}/${tram.length}</b><span>đã có dữ liệu khảo sát</span></div>
-        <div class="stat"><b>${n('bbks')}/${tram.length}</b><span>đã có BBKS / Giấy ĐKCT</span></div>
-        <div class="stat"><b>${n('ketqua')}/${tram.length}</b><span>đã có kết quả khảo sát</span></div>
+        <div class="stat"><b>${n('b1')}/${tram.length}</b><span>xong bước 1 – Khảo sát</span></div>
+        <div class="stat"><b>${n('b2')}/${tram.length}</b><span>xong bước 2 – BB, Giấy ĐK</span></div>
+        <div class="stat"><b>${n('b3')}/${tram.length}</b><span>xong bước 3 – Thực hiện & KQ</span></div>
       </div>
       <h2>Lịch làm việc các trạm</h2>${tramTable(tram.slice().sort((a,b)=>String(a.ngay).localeCompare(String(b.ngay))||a.stt-b.stt))}
       <div class="cols" style="margin-top:18px">
@@ -257,25 +329,44 @@
       ${p.loose.length ? `<h2>Hồ sơ chưa xếp vào trạm (${p.loose.length})</h2>${looseBody(p)}` : ''}`;
   const pageLoose = p => `${menuBtn}${crumb([['Tổng quan','#/'],[p.pc,`#/pc/${p.key}`],['Chưa xếp vào trạm']])}<h1>Hồ sơ chưa xếp vào trạm</h1><div class="sub">${esc(p.pc)}</div>${looseBody(p)}`;
 
+  function stepsBox(t){
+    const logs = t.nhatKy, used = new Set();
+    const items = t.st.map(x => {
+      const lg = logs.filter(l => String(l.buoc||'').replace(/\D/g,'') === String(x.n));
+      lg.forEach(l => used.add(l));
+      let stat;
+      if(x.s==='done') stat = '✓ Xong' + (x.files ? ` · ${fmtD(x.last)} · ${x.files} file` : '') + (x.note ? ` · ${esc(x.note)}` : '');
+      else if(x.s==='skip') stat = 'Không thực hiện' + (x.note ? ` – ${esc(x.note)}` : '');
+      else stat = x.s==='cur' ? 'Đang chờ thực hiện' : 'Chưa thực hiện';
+      const icon = x.s==='done' ? '✓' : x.s==='skip' ? '–' : x.n;
+      return `<li class="${x.s}"><span class="sic">${icon}</span><div class="sname">${x.n}. ${x.name}</div><div class="sstat">${stat}</div>
+        ${lg.length ? '<ul class="slog">' + lg.map(l => `<li><span class="t">${esc(fmtD(l.t))}${l.nguoi?' · '+esc(l.nguoi):''}</span>${esc(l.nd)}</li>`).join('') + '</ul>' : ''}</li>`;
+    }).join('');
+    const other = logs.filter(l => !used.has(l));
+    return `<div class="box" id="s-nhatky"><h3>Nhật ký <small>${t.st.filter(x=>x.s==='done'||x.s==='skip').length}/3 bước</small></h3>
+      <ul class="steps3">${items}</ul>
+      ${other.length ? `<div style="margin-top:4px"><div class="nd" style="font-size:12px;color:var(--muted);margin-bottom:4px">Ghi nhận khác</div>${logView(other)}</div>` : ''}
+      <div class="hint">Bỏ qua bước: ghi "Không thực hiện – lý do" ở cột Bước 1/2/3 trong danh-sach-tram.csv. Ghi chi tiết: nhat-ky.csv (cột Bước).</div></div>`;
+  }
+  function notesBox(t){
+    const list = t.ghiChu.slice().sort((a,b) => String(b.ngay).localeCompare(String(a.ngay)));
+    const body = list.length ? list.map(n => `<div class="note-card"><div class="nd">${esc(fmtD(n.ngay))}</div>
+        ${n.tieuDe ? `<div class="tt">${esc(n.tieuDe)}</div>` : ''}${n.noiDung ? `<div class="tx">${esc(n.noiDung)}</div>` : ''}${filesView(arr(n.files))}</div>`).join('')
+      : '<div class="empty">Chưa có ghi chú</div>';
+    return `<div class="box" id="s-ghichu"><h3>Ghi chú <small>${list.length}</small></h3>${body}
+      <div class="hint">Thêm ghi chú: tạo thư mục "${esc(t.pcDir)}\\Ghi chú\\${esc(t.dir)}\\&lt;ngày&gt; &lt;tiêu đề&gt;", bỏ ảnh và 1 file .txt nội dung vào.</div></div>`;
+  }
   function pageTram(t, sec){
     const p = pcs.find(x => x.pc===t.pc);
     const info = [['Khách hàng', esc(t.khachHang)],['Mã trạm', esc(t.maTram)],['Địa chỉ', esc(t.diaChi)],['Thời gian', esc(t.thoiGian)],
-      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChu)]]
+      ['Tình trạng TU', sucoBadge(t)],['Liên hệ PC', t.lienHePC ? esc(t.lienHePC)+tel(t.sdtPC) : ''],['Ghi chú', esc(t.ghiChuText)]]
       .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
-    const S = {
-      khaosat: `<h2>1. Khảo sát</h2><div class="cols">${catBox(t,'anh')}${catBox(t,'sodo')}</div>`,
-      bbks: `<h2>2. Biên bản hiện trường & Giấy đăng ký công tác</h2>${catBox(t,'bbks')}`,
-      ketqua: `<h2>3. Kết quả khảo sát</h2>${catBox(t,'ketqua')}`,
-      nhatky: `<h2>Nhật ký</h2><div class="box">${logView(t.nhatKy)}</div>`,
-    };
-    const body = sec && S[sec] ? S[sec] :
-      `<div class="cols"><div class="box"><h4>Thông tin trạm</h4><div class="info">${info}</div></div>
-        <div class="box"><h4>Nhật ký <small>${t.nhatKy.length} mục</small></h4>${logView(t.nhatKy)}</div></div>
-       ${S.khaosat}${S.bbks}${S.ketqua}${t.f.khac.length?`<h2>Tài liệu khác</h2>${catBox(t,'khac')}`:''}`;
-    const cr = [['Tổng quan','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`, sec?`#/tram/${t.stt}`:null]];
-    if(sec && SECNAME[sec]) cr.push([SECNAME[sec]]);
+    const left = `<div class="box" id="s-info"><h3>Thông tin trạm</h3><div class="info">${info}</div></div>
+      ${catBox(t,'sodo')}${catBox(t,'anh')}${catBox(t,'bbks')}${catBox(t,'ketqua')}${t.f.khac.length?catBox(t,'khac'):''}`;
+    const cr = [['Tổng quan','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`]];
     return `${menuBtn}${crumb(cr)}<h1>${esc(t.khachHang)}</h1>
-      <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>${body}`;
+      <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>
+      <div class="tgrid"><div class="tcol">${left}</div><div class="tcol tright">${stepsBox(t)}${notesBox(t)}</div></div>`;
   }
 
   function docTable(list, showPerson){
@@ -315,10 +406,10 @@
   // ---------- Điều hướng (#/...) ----------
   function route(){
     const parts = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
-    let html, sel = 'home';
+    let html, sel = 'home', scrollTo_ = null;
     if(parts[0]==='tram'){
       const t = tram.find(x => String(x.stt)===parts[1]);
-      if(t){ html = pageTram(t, parts[2]); sel = parts[2] && SECNAME[parts[2]] ? `t${t.stt}-${parts[2]}` : `t${t.stt}`; }
+      if(t){ html = pageTram(t); const sc = parts[2] && SECNAME[parts[2]] ? parts[2] : null; sel = sc ? `t${t.stt}-${sc}` : `t${t.stt}`; scrollTo_ = sc; }
     } else if(parts[0]==='pc'){
       const p = pcs.find(x => x.key===parts[1]);
       if(p){ const lo = parts[2]==='loose'; html = lo ? pageLoose(p) : pagePC(p); sel = lo ? `pc-${p.key}-loose` : `pc-${p.key}`; }
@@ -330,7 +421,46 @@
     if(!html){ html = pageHome(); sel = 'home'; }
     main.innerHTML = html; main.scrollTop = 0; window.scrollTo(0,0);
     select(sel);
+    if(scrollTo_){ const el = document.getElementById('s-'+scrollTo_); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('flash'); } }
   }
+  // ---------- Bộ xem ảnh ----------
+  const ov = document.createElement('div'); ov.className = 'lb-ov';
+  ov.innerHTML = `<div class="lb-top"><span class="cnt2"></span><span class="cap"></span><a class="orig" target="_blank">Mở ảnh gốc</a><button class="x">✕ Đóng</button></div>
+    <div class="lb-stage"><button class="lb-nav lb-prev">‹</button><img alt=""><button class="lb-nav lb-next">›</button></div><div class="lb-strip"></div>`;
+  document.body.appendChild(ov);
+  const ovImg = ov.querySelector('.lb-stage img'), strip = ov.querySelector('.lb-strip');
+  let cur = null, ci = 0;
+  function show(i){
+    ci = (i + cur.length) % cur.length; const x = cur[ci];
+    ovImg.src = url(x.path); ov.querySelector('.cap').textContent = x.name + ' · ' + x.mtime;
+    ov.querySelector('.cnt2').textContent = `${ci+1} / ${cur.length}`; ov.querySelector('.orig').href = url(x.path);
+    strip.querySelectorAll('img').forEach((im,k) => im.classList.toggle('cur', k===ci));
+    const c = strip.children[ci]; if(c) c.scrollIntoView({inline:'center', block:'nearest'});
+    [ci+1, ci-1].forEach(k => { const y = cur[(k+cur.length)%cur.length]; if(y){ const im = new Image(); im.src = url(y.path); } });
+  }
+  function openLB(list, i){
+    cur = list; strip.innerHTML = list.length > 1 ? list.map((x,k) => `<img loading="lazy" data-k="${k}" src="${url(x.path)}">`).join('') : '';
+    ov.querySelectorAll('.lb-nav').forEach(b => b.style.visibility = list.length > 1 ? 'visible' : 'hidden');
+    ov.classList.add('on'); show(i);
+  }
+  const closeLB = () => { ov.classList.remove('on'); ovImg.src = ''; };
+  main.addEventListener('click', e => {
+    const a = e.target.closest('a.lb'); if(!a || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); openLB(LB[a.dataset.g] || [], +a.dataset.i);
+  });
+  ov.querySelector('.lb-prev').onclick = () => show(ci-1);
+  ov.querySelector('.lb-next').onclick = () => show(ci+1);
+  ov.querySelector('.x').onclick = closeLB;
+  strip.onclick = e => { const im = e.target.closest('img'); if(im) show(+im.dataset.k); };
+  ov.querySelector('.lb-stage').addEventListener('click', e => { if(e.target.classList.contains('lb-stage')) closeLB(); });
+  document.addEventListener('keydown', e => {
+    if(!ov.classList.contains('on')) return;
+    if(e.key==='ArrowRight') show(ci+1); else if(e.key==='ArrowLeft') show(ci-1); else if(e.key==='Escape') closeLB();
+  });
+  let tx = null;
+  ov.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+  ov.addEventListener('touchend', e => { if(tx==null) return; const dx = e.changedTouches[0].clientX - tx; if(Math.abs(dx) > 40) show(ci + (dx<0?1:-1)); tx = null; });
+
   buildTree();
   window.addEventListener('hashchange', route);
   route();
