@@ -1,0 +1,43 @@
+>>>-------------------<<<
+>>> SYSTEM EVENTS LOG <<<
+>>>-------------------<<<
+
+
+#SYSTEM INFORMATION
+	* Instrument : MI2892
+	* FW version            : 3.0.3748
+	* HW version            : 9
+	* File version          : 57
+	* Protocol version          : 3
+	* Calibration timestamp : 10.Feb.2026 08:21:41.000
+
+#STARTING CONDITIONS
+	* Charger status                     : CONNECTED
+	* Charger voltage                    : 12.1V
+	* Battery voltage                    : 7.7V
+	* Timestamp                          : 05.Dec.2026 15:57:20.000
+	* Battery temperature                : 49.7°C
+	* SD card available/total memory     : 5298MB / 7572MB
+	* GPS status                         : DISCONNECTED
+	* Frequency synchronization status   : SYNCHRONIZED
+	* Clock synchronization source       : RTC
+	* Events capture enabled             : YES
+	* Alarms capture enabled             : NO
+
+#EVENT 1
+	* Type	      : 26
+	* Timestamp   : 16:04:37.000, 05.Dec.2026
+	* Description : Battery temperature back to normal.
+	* Message     : Battery temperature is 48.9°C.
+
+#EVENT 2
+	* Type	      : 8
+	* Timestamp   : 08:33:55.000, 06.Dec.2026
+	* Description : Charger disconnected.
+	* Message     : /
+
+#EVENT 3
+	* Type	      : 24
+	* Timestamp   : 08:37:20.000, 06.Dec.2026
+	* Description : Recorder has finished.
+	* Message     : Finished manually.
