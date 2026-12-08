@@ -16,7 +16,8 @@
   html,body{height:100%}
   body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
   a{color:var(--accent)}
-  .layout{display:grid;grid-template-columns:300px 1fr;height:100vh}
+  .layout{display:grid;grid-template-columns:300px minmax(0,1fr);height:100vh}
+  main{min-width:0}
   aside{background:var(--side);color:var(--side-ink);overflow-y:auto;padding:0 0 30px}
   .brand{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
   .brand b{display:block;font-size:15px;color:#fff;font-weight:600}
@@ -65,6 +66,11 @@
   .gal a{display:block;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#eee;border:1px solid var(--line)}
   .gal img{width:100%;height:100%;object-fit:cover;display:block}
   .gal a{position:relative}
+  .gal video{width:100%;height:100%;object-fit:cover;display:block;background:#222}
+  .gal .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;pointer-events:none}
+  .lb-stage video{max-width:100%;max-height:100%;background:#000}
+  .lb-strip .st{width:64px;height:48px;flex:0 0 auto;border-radius:4px;background:#333;color:#fff;display:flex;align-items:center;justify-content:center;opacity:.45;cursor:pointer;border:2px solid transparent;font-size:14px}
+  .lb-strip .st.cur{opacity:1;border-color:#7cc4a3}
   .gal .more{display:none;position:absolute;inset:0;background:rgba(10,20,16,.55);color:#fff;font-size:20px;font-weight:600;align-items:center;justify-content:center}
   .info{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13px}
   .info div:nth-child(odd){color:var(--muted)}
@@ -108,6 +114,8 @@
   .tm2{font-weight:600;color:var(--accent);font-size:13px}
   .row.pend .tm2{color:var(--amber)}
   .sc2{font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 7px}
+  .cncol{display:flex;flex-direction:column;gap:14px}
+  .tg2{font-size:11px;font-weight:600;color:#5b3fa0;background:#efe9fb;border-radius:999px;padding:1px 7px}
   .tg{margin-left:auto;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px}
   .tg.pend{background:var(--amber-soft);color:var(--amber)} .tg.past{background:#eef0ee;color:var(--muted)}
   .kh3{font-weight:600;font-size:14px;line-height:1.3;margin:2px 0 5px}
@@ -251,7 +259,7 @@
   @media (max-width:1100px){.tgrid{grid-template-columns:1fr}.tright{position:static;max-height:none;overflow:visible}}
   @media (max-width:600px){.lb-stage{padding:0 0 12px}.lb-nav{display:none}.lb-strip{justify-content:flex-start}}
   @media (max-width:860px){
-    .layout{grid-template-columns:1fr;height:auto}
+    .layout{grid-template-columns:minmax(0,1fr);height:auto}
     aside{display:none;position:fixed;inset:0 20% 0 0;z-index:5;box-shadow:4px 0 20px rgba(0,0,0,.3)}
     body.side-on aside{display:block}
     .menu-btn{display:inline-block;margin-bottom:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
@@ -323,34 +331,45 @@
     return { pc, key: norm(pc), tram: ts, pcDir: ts[0].pcDir, loose: c ? arr(c.files) : [], thongTin: c ? arr(c.thongTin) : [], lienHe: ts[0].lienHePC, sdt: ts[0].sdtPC };
   });
 
-  // ---------- Hồ sơ nhân sự ETSC: nhóm giấy tờ theo người (đọc từ tên file) ----------
+  // ---------- Hồ sơ đơn vị thí nghiệm (ETSC, SWC): nhóm giấy tờ theo người (đọc từ tên file) ----------
   const TYPES = [[/^GCN.*HUANLUYEN/, 'GCN huấn luyện ATLĐ'],[/ATVSL/, 'Thẻ ATVSLĐ'],[/^THEATLD/, 'Thẻ ATVSLĐ'],[/^THEATD/, 'Thẻ an toàn điện']];
   const splitCamel = s => s.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2');
+  const titleCase = s => String(s||'').toLowerCase().split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   function parseDoc(x){
-    const raw = x.raw || x.ten || '', nr = norm(raw);
-    const loai = (TYPES.find(([re]) => re.test(nr)) || [0,'Giấy tờ khác'])[1];
-    const segs = raw.split(/[-_\s]+/).filter(s => /^([A-Z][a-z]*){2,}$/.test(s) && /[a-z]{2}/.test(s) && !/^(HuanLuyen|Nhom\d*)$/.test(s));
-    const nameTok = segs.sort((a,b)=>b.length-a.length)[0] || '';
-    const words = splitCamel(nameTok).split(' ').filter(Boolean);
+    const raw = x.raw || x.ten || '', fd = x.thuMuc || '';
+    const loai = (TYPES.find(([re]) => re.test(norm(raw))) || TYPES.find(([re]) => re.test(norm(fd))) || [0,'Giấy tờ khác'])[1];
+    let words;
+    const camel = raw.split(/[-_\s]+/).filter(s => /^([A-Z][a-z]*){2,}$/.test(s) && /[a-z]{2}/.test(s) && !/^(HuanLuyen|Nhom\d*)$/.test(s));
+    if(camel.length) words = splitCamel(camel.sort((a,b)=>b.length-a.length)[0]).split(' ').filter(Boolean);   // ETSC: TheATĐ-NguyenHuuThanh-08.2026
+    else {                                                                                                      // SWC:  THE ATĐ-BUI PHAN HOAI PHONG
+      const parts = raw.split('-').map(s => s.trim()).filter(s => s.split(/\s+/).length >= 2 && !/^(THE|GCN|GIAY)\b/i.test(s) && !/\d/.test(s));
+      words = titleCase(parts.pop() || '').split(' ').filter(Boolean);
+    }
     let hl = '', han = null, m;
     if((m = raw.match(/(\d{4})-(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1]} → ${m[2].padStart(2,'0')}/${m[3]}`; han = new Date(+m[3], +m[2], 0); }
-    else if((m = raw.match(/(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1].padStart(2,'0')}/${m[2]}`; }
+    else if((m = raw.match(/(\d{1,2})\.(\d{4})\s*$/)) || (m = fd.match(/(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1].padStart(2,'0')}/${m[2]}`; }
     return { loai, key: norm(words.slice(-2).join('')), tenFile: words.join(' '), hl, han, raw };
   }
   const nsRows = arr(D.chung && D.chung.nhanSu && D.chung.nhanSu.rows);
   const nsCols = arr(D.chung && D.chung.nhanSu && D.chung.nhanSu.cols);
-  const people = [];
-  nsRows.forEach(r => {
-    const name = r['Họ và tên'] || Object.values(r)[0] || '';
-    people.push({ key: norm(name.trim().split(/\s+/).slice(-2).join('')), name, row: r, docs: [], donVi: r['Đơn vị']||'' });
+  const dvRaw = arr(D.chung && D.chung.donVi).length ? arr(D.chung.donVi)
+    : [{ ten:'ETSC', dir:'Tài liệu ETSC', nhanSu: arr(D.chung && D.chung.giayToNS), thietBi: arr(D.chung && D.chung.thietBi), hoSo: [] }];
+  const UNITS = dvRaw.map(u => {
+    const people = [];
+    nsRows.filter(r => norm(r['Đơn vị']) === norm(u.ten)).forEach(r => {
+      const name = r['Họ và tên'] || Object.values(r)[0] || '';
+      people.push({ key: norm(name.trim().split(/\s+/).slice(-2).join('')), name, row: r, docs: [], donVi: u.ten });
+    });
+    arr(u.nhanSu).map(parseDoc).forEach(d => {
+      let p = d.key && people.find(x => x.key === d.key);
+      if(!p){ p = { key: d.key || norm(d.raw), name: d.tenFile || d.raw, row: null, docs: [], donVi: u.ten }; people.push(p); }
+      if(!p.row && d.tenFile.length > p.name.length) p.name = d.tenFile;
+      p.docs.push(d);
+    });
+    people.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
+    const tb = arr(u.thietBi).map(x => ({ ten: String(x.ten||'').replace(/^\d+\s*[.\-]\s*/,'').replace(/^KĐ\s*-\s*/,'').replace(/^GIAY HIEU CHUAN\s*/i,''), ngay: x.ngay }));
+    return { ten: u.ten, key: norm(u.ten), dir: u.dir, people, tb, hoSo: arr(u.hoSo) };
   });
-  arr(D.chung && D.chung.giayToNS).map(parseDoc).forEach(d => {
-    let p = d.key && people.find(x => x.key === d.key);
-    if(!p){ p = { key: d.key || norm(d.raw), name: d.tenFile || d.raw, row: null, docs: [], donVi: 'ETSC' }; people.push(p); }
-    if(!p.row && d.tenFile.length > p.name.length) p.name = d.tenFile;
-    p.docs.push(d);
-  });
-  const etsc = people.filter(p => p.docs.length || /ETSC/i.test(p.donVi));
   const today = new Date(); today.setHours(0,0,0,0);
   function hanBadge(d){
     if(!d.han) return '';
@@ -359,7 +378,12 @@
     if(days <= 60) return `<span class="badge b-sap">Còn ${days} ngày</span>`;
     return '<span class="badge b-con">Còn hạn</span>';
   }
-  const thietBi = arr(D.chung && D.chung.thietBi).map(x => ({ ten: String(x.ten||'').replace(/^\d+\s*-\s*/,'').replace(/^KĐ\s*-\s*/,''), ngay: x.ngay }));
+  // Nhánh PTNE cấp nguồn (SPC): Tỉnh › Đợt (ngày) › Trạm
+  const CN = arr(D.capNguon).map(pv => ({ tinh: titleCase(pv.tinh), key: norm(pv.tinh),
+    dots: arr(pv.dots).map(d => Object.assign({}, d, { key: norm(d.dir), files: arr(d.files),
+      tram: arr(d.tram).map((t,i) => Object.assign({}, t, { i, files: arr(t.files) })) })) }));
+  const mediaN = l => ({ img: l.filter(x=>x.img).length, vid: l.filter(x=>x.vid).length, doc: l.filter(x=>!x.img&&!x.vid).length });
+  const dotFiles = d => d.files.concat(...d.tram.map(t => t.files));
 
   // ---------- Cây menu ----------
   let openSet;
@@ -372,8 +396,8 @@
   const cnt = n => n ? `<span class="cnt">${n}</span>` : '';
   const short = t => t.dir ? t.dir.replace(/^\d+\s*-\s*/,'') : t.khachHang;
   function buildTree(){
-    let h = `<div class="brand"><b>Nhật ký PTNE</b><span>Khảo sát, thí nghiệm TU 22 kV MiTEX<br>Cập nhật: ${esc(D.capNhat||'—')}</span></div>`;
-    h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">📅 Lịch trình làm việc</span>') + '</ul><div class="sec">Công ty Điện lực</div><ul class="tree">';
+    let h = `<div class="brand"><b>Nhật ký PTNE</b><span>Sự cố TU MiTEX – đo lường & cấp nguồn<br>Cập nhật: ${esc(D.capNhat||'—')}</span></div>`;
+    h += '<ul class="tree">' + node('home', '#/', '<span class="lbl">📅 Lịch trình làm việc</span>') + '</ul><div class="sec">PTNE đo lường – TP.HCM</div><ul class="tree">';
     pcs.forEach(p => {
       const kids = node(`pc-${p.key}-ttc`, `#/pc/${p.key}/ttc`, '<span class="lbl">📁 Thông tin chung</span>', cnt(p.thongTin.length)) + p.tram.map(t => {
         const nOf = k => k==='nhatky' ? t.nhatKy.length : k==='ghichu' ? t.ghiChu.length : t.f[k].length;
@@ -384,10 +408,22 @@
       }).join('') + (p.loose.length ? node(`pc-${p.key}-loose`, `#/pc/${p.key}/loose`, '<span class="lbl">Chưa xếp vào trạm</span>', cnt(p.loose.length)) : '');
       h += node(`pc-${p.key}`, `#/pc/${p.key}`, `<span class="lbl">${esc(p.pc)}</span>`, cnt(p.tram.length), kids);
     });
-    h += '</ul><div class="sec">Hồ sơ ETSC</div><ul class="tree">';
-    h += node('etsc-ns', '#/ns', '<span class="lbl">Nhân sự – thẻ an toàn, ATVSLĐ</span>', cnt(etsc.length),
-      etsc.map(p => node(`ns-${p.key}`, `#/ns/${p.key}`, `<span class="lbl">${esc(p.name)}</span>`, cnt(p.docs.length))).join(''));
-    h += node('etsc-tb', '#/thietbi', '<span class="lbl">Thiết bị – GCN kiểm định</span>', cnt(thietBi.length));
+    h += '</ul><div class="sec">PTNE cấp nguồn – SPC</div><ul class="tree">';
+    if(!CN.length) h += '<li><span class="node" style="cursor:default;opacity:.6"><span class="tw"></span><span class="lbl">Chưa có dữ liệu</span></span></li>';
+    CN.forEach(pv => {
+      h += node(`cn-${pv.key}`, `#/cn/${pv.key}`, `<span class="lbl">${esc(pv.tinh)}</span>`, cnt(pv.dots.length),
+        pv.dots.map(d => node(`cn-${pv.key}-${d.key}`, `#/cn/${pv.key}/${d.key}`, `<span class="lbl">📅 ${esc(d.ngay ? fmtD(d.ngay) : d.dir)}</span>`, cnt(d.tram.length),
+          (d.files.length ? node(`cn-${pv.key}-${d.key}-tl`, `#/cn/${pv.key}/${d.key}/tl`, '<span class="lbl">📁 Biên bản, tài liệu</span>', cnt(d.files.length)) : '') +
+          d.tram.map(t => node(`cn-${pv.key}-${d.key}-${t.i}`, `#/cn/${pv.key}/${d.key}/${t.i}`, `<span class="lbl">${esc(t.dir)}</span>`, cnt(t.files.length))).join(''))).join(''));
+    });
+    h += '</ul><div class="sec">Hồ sơ đơn vị thí nghiệm</div><ul class="tree">';
+    UNITS.forEach(u => {
+      h += node(`dv-${u.key}`, `#/dv/${u.key}`, `<span class="lbl">${esc(u.ten)}</span>`, '',
+        node(`dv-${u.key}-ns`, `#/dv/${u.key}/ns`, '<span class="lbl">Nhân sự – thẻ ATĐ, ATVSLĐ</span>', cnt(u.people.length),
+          u.people.map(p => node(`dv-${u.key}-ns-${p.key}`, `#/dv/${u.key}/ns/${p.key}`, `<span class="lbl">${esc(p.name)}</span>`, cnt(p.docs.length))).join('')) +
+        node(`dv-${u.key}-tb`, `#/dv/${u.key}/tb`, '<span class="lbl">Thiết bị – GCN kiểm định, hiệu chuẩn</span>', cnt(u.tb.length)) +
+        (u.hoSo.length ? node(`dv-${u.key}-hs`, `#/dv/${u.key}/hs`, '<span class="lbl">Hồ sơ năng lực</span>', cnt(u.hoSo.length)) : ''));
+    });
     h += node('ds-ns', '#/dsns', '<span class="lbl">Nhân sự đi hiện trường</span>', cnt(nsRows.length));
     side.innerHTML = h + '</ul>';
   }
@@ -424,10 +460,11 @@
   // Nhóm ảnh cho bộ xem ảnh (bấm ảnh -> xem to, ‹ › chuyển ảnh)
   const LB = {}; let lbSeq = 0;
   function filesView(list){
-    const imgs = list.filter(x=>x.img), other = list.filter(x=>!x.img);
+    const imgs = list.filter(x=>x.img||x.vid), other = list.filter(x=>!x.img&&!x.vid);
     const g = 'g' + (++lbSeq); LB[g] = imgs;
     const MAXM = 9;
-    return (imgs.length ? '<div class="gal">' + imgs.map((x,i) => `<a class="lb ${i >= MAXM ? 'xtra' : ''}" data-g="${g}" data-i="${i}" href="${url(x.path)}" target="_blank" title="${esc(x.name)}"><img loading="lazy" src="${url(x.path)}" alt="">${i === MAXM-1 && imgs.length > MAXM ? `<span class="more">+${imgs.length-MAXM}</span>` : ''}</a>`).join('') + '</div>' : '')
+    const thumb = x => x.vid ? `<video preload="metadata" muted playsinline src="${url(x.path)}#t=0.5"></video><span class="play">▶</span>` : `<img loading="lazy" src="${url(x.path)}" alt="">`;
+    return (imgs.length ? '<div class="gal">' + imgs.map((x,i) => `<a class="lb ${i >= MAXM ? 'xtra' : ''}" data-g="${g}" data-i="${i}" href="${url(x.path)}" target="_blank" title="${esc(x.name)}">${thumb(x)}${i === MAXM-1 && imgs.length > MAXM ? `<span class="more">+${imgs.length-MAXM}</span>` : ''}</a>`).join('') + '</div>' : '')
          + (other.length ? `<div style="margin-top:${imgs.length?10:0}px">${fileList(other)}</div>` : '');
   }
   function catBox(t, cat){
@@ -484,24 +521,34 @@
     <div class="acts2">${phA('KH', t.lienHeKH, t.sdtKH, t.khachHang)}${phA('PC', t.lienHePC, t.sdtPC, t.pc)}<a href="#/tram/${t.stt}">Chi tiết ›</a></div>`;
   }
   let schedPC = 'all';
+  function cnCard(pv, d, past){
+    const fl = dotFiles(d);
+    return `<a class="row ${past?'past':''}" href="#/cn/${pv.key}/${d.key}">
+      <div class="r1"><span class="tg2">Cấp nguồn</span><span class="pc2">${esc(pv.tinh)} · SPC</span>${past?'<span class="tg past">Đã qua</span>':''}</div>
+      <div class="kh3">Khảo sát sự cố biến áp cấp nguồn – ${esc(pv.tinh)}</div>
+      <div class="r3"><span class="step done">${d.tram.length} trạm</span><span class="step">${mediaTxt(fl)}</span></div>
+      ${d.files.length ? `<div class="tnote2">📄 ${d.files.map(f => esc(f.name)).join(', ')}</div>` : ''}
+    </a><div class="acts2"><a href="#/cn/${pv.key}/${d.key}">Chi tiết ›</a></div>`;
+  }
   function pageHome(){
     const list = tram.filter(t => schedPC==='all' || t.pc===schedPC)
       .map(t => ({ t, k: dkey(t.ngay), tm: parseTime(t.thoiGian) }))
-      .sort((a,b) => a.k.localeCompare(b.k) || a.tm.start.localeCompare(b.tm.start) || a.t.stt-b.t.stt);
+      .concat(schedPC==='all' || schedPC==='__cn' ? CN.flatMap(pv => pv.dots.map(d => ({ cn: true, pv, d, k: d.ngay || '9999', tm: { start:'00:00', label:'Cả ngày' } }))) : [])
+      .sort((a,b) => a.k.localeCompare(b.k) || a.tm.start.localeCompare(b.tm.start) || (a.t ? a.t.stt : 0) - (b.t ? b.t.stt : 0));
     const t0 = new Date(); t0.setHours(0,0,0,0);
     let html = '', lastK = null;
     list.forEach(x => {
-      const d = toDate(x.k), past = d && d < t0, pend = PEND_RE.test(x.t.ghiChuText||'');
+      const d = toDate(x.k), past = d && d < t0, pend = !x.cn && PEND_RE.test(x.t.ghiChuText||'');
       if(x.k !== lastK){
         const rel = d ? relDay(d) : ['',''];
         html += `<div class="day2 ${past?'past':''}"><span>${d ? DOW[d.getDay()] + ', ' + fmtD(x.k) : 'Chưa có ngày'}</span>${rel[0]?`<em>${rel[0]}</em>`:''}</div>`;
         lastK = x.k;
       }
-      html += `<div class="item">${schedCard(x.t, {pend, past})}</div>`;
+      html += `<div class="item">${x.cn ? cnCard(x.pv, x.d, past) : schedCard(x.t, {pend, past})}</div>`;
     });
     return `<div class="sched">
       <h1>Lịch trình làm việc</h1><div class="sub">Cập nhật ${esc(D.capNhat||'—')}</div>
-      <div class="chips"><span class="chip ${schedPC==='all'?'on':''}" data-pc="all">Tất cả</span>${pcs.map(p => `<span class="chip ${schedPC===p.pc?'on':''}" data-pc="${esc(p.pc)}">${esc(p.pc.replace(/^PC\s*/,''))}</span>`).join('')}</div>
+      <div class="chips"><span class="chip ${schedPC==='all'?'on':''}" data-pc="all">Tất cả</span>${pcs.map(p => `<span class="chip ${schedPC===p.pc?'on':''}" data-pc="${esc(p.pc)}">${esc(p.pc.replace(/^PC\s*/,''))}</span>`).join('')}${CN.length ? `<span class="chip ${schedPC==='__cn'?'on':''}" data-pc="__cn">Cấp nguồn</span>` : ''}</div>
       ${html || '<div class="empty">Chưa có lịch</div>'}</div>`;
   }
   const sheet = document.createElement('div'); sheet.className = 'sheet-ov';
@@ -587,38 +634,78 @@
       <div class="tgrid"><div class="tcol">${left}</div><div class="tcol tright">${stepsBox(t)}${notesBox(t)}</div></div>`;
   }
 
-  function docTable(list, showPerson){
-    if(!list.length) return '<div class="box"><div class="empty">Chưa có giấy tờ trong Tài liệu ETSC\\Nhân Sự</div></div>';
+  function docTable(u, list, showPerson){
+    if(!list.length) return `<div class="box"><div class="empty">Chưa có giấy tờ trong ${esc(u.dir)}</div></div>`;
     return '<div class="tblwrap"><table><thead><tr>' + (showPerson?'<th>Nhân sự</th>':'') + '<th>Loại giấy</th><th>Thời hạn</th><th>Tình trạng</th><th class="d-only">Tên file</th></tr></thead><tbody>' +
-      list.map(d => `<tr>${showPerson?`<td><a href="#/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td class="fm d-only">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
+      list.map(d => `<tr>${showPerson?`<td><a href="#/dv/${u.key}/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td class="fm d-only">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
   }
-  function pageNS(){
+  const namesTable = (list, c1, c2) => list.length ? '<div class="tblwrap"><table><thead><tr><th>#</th><th>'+c1+'</th><th>'+c2+'</th></tr></thead><tbody>' +
+      list.map((x,i) => `<tr><td>${i+1}</td><td>${esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
+  function pageDv(u){
+    const types = ['Thẻ an toàn điện','Thẻ ATVSLĐ','GCN huấn luyện ATLĐ'].map(l => [l, u.people.filter(p => p.docs.some(d => d.loai===l)).length]);
+    return `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten]])}<h1>Hồ sơ ${esc(u.ten)}</h1><div class="sub">Tổng hợp từ thư mục ${esc(u.dir)} trên OneDrive</div>
+      <div class="cols">
+        <a class="box" href="#/dv/${u.key}/ns" style="text-decoration:none;color:inherit"><h3>Nhân sự <small>${u.people.length} người</small></h3>${types.map(([l,n]) => `<div class="note" style="margin:2px 0">${l}: <b>${n}</b></div>`).join('')}</a>
+        <a class="box" href="#/dv/${u.key}/tb" style="text-decoration:none;color:inherit"><h3>Thiết bị <small>${u.tb.length} GCN</small></h3><div class="note">${u.tb.slice(0,4).map(x=>esc(x.ten)).join('<br>')}${u.tb.length>4?'<br>…':''}</div></a>
+        ${u.hoSo.length ? `<a class="box" href="#/dv/${u.key}/hs" style="text-decoration:none;color:inherit"><h3>Hồ sơ năng lực <small>${u.hoSo.length}</small></h3><div class="note">${u.hoSo.map(x=>esc(x.raw)).join('<br>')}</div></a>` : ''}
+      </div><div class="note" style="margin-top:12px">Bản scan lưu trên OneDrive, không đưa lên trang công khai – trang chỉ hiện tên giấy tờ.</div>`;
+  }
+  function pageDvNS(u){
     const dash = '<span style="color:#c3c9c5">—</span>';
     const mk = (p, l) => p.docs.some(d => d.loai === l) ? '✓' : dash;
-    const sum = etsc.map(p => `<tr class="click" onclick="location.hash='#/ns/${p.key}'"><td>${esc(p.name)}</td><td>${esc(p.donVi)}</td><td>${mk(p,'Thẻ an toàn điện')}</td><td>${mk(p,'Thẻ ATVSLĐ')}</td><td>${mk(p,'GCN huấn luyện ATLĐ')}</td></tr>`).join('');
-    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Nhân sự']])}<h1>Hồ sơ nhân sự ETSC</h1>
-      <div class="sub">Tổng hợp từ thư mục Tài liệu ETSC\\Nhân Sự trên OneDrive</div>
-      <div class="tblwrap"><table><thead><tr><th>Nhân sự</th><th>Đơn vị</th><th>Thẻ an toàn điện</th><th>Thẻ ATVSLĐ</th><th>GCN huấn luyện</th></tr></thead><tbody>${sum}</tbody></table></div>
-      <h2>Tất cả giấy tờ</h2>${docTable(etsc.flatMap(p => p.docs.map(d => Object.assign({p}, d))), true)}
-      <div class="note">Bản scan lưu trên OneDrive (Tài liệu ETSC), không đưa lên trang công khai. Thời hạn đọc từ tên file, dạng <i>TheATĐ-HoTen-MM.YYYY</i> hoặc <i>TheATLĐ-ATVSLĐ-HoTen-YYYY-MM.YYYY</i>.</div>`;
+    const sum = u.people.map(p => `<tr class="click" onclick="location.hash='#/dv/${u.key}/ns/${p.key}'"><td>${esc(p.name)}</td><td>${mk(p,'Thẻ an toàn điện')}</td><td>${mk(p,'Thẻ ATVSLĐ')}</td><td>${mk(p,'GCN huấn luyện ATLĐ')}</td></tr>`).join('');
+    return `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Nhân sự']])}<h1>Nhân sự ${esc(u.ten)}</h1>
+      <div class="sub">${u.people.length} người · từ thư mục ${esc(u.dir)}</div>
+      <div class="tblwrap"><table><thead><tr><th>Nhân sự</th><th>Thẻ ATĐ</th><th>Thẻ ATVSLĐ</th><th>GCN huấn luyện</th></tr></thead><tbody>${sum}</tbody></table></div>
+      <h2>Tất cả giấy tờ</h2>${docTable(u, u.people.flatMap(p => p.docs.map(d => Object.assign({p}, d))), true)}
+      <div class="note">Bản scan lưu trên OneDrive, không đưa lên trang công khai. Thời hạn đọc từ tên file hoặc tên thư mục (vd "THE ATĐ SWC 10.2026").</div>`;
   }
-  function pagePerson(p){
+  function pageDvPerson(u, p){
     const r = p.row;
-    const info = r ? nsCols.map(c => r[c] ? `<div>${esc(c)}</div><div>${esc(r[c])}</div>` : '').join('') : `<div>Đơn vị</div><div>${esc(p.donVi)}</div>`;
-    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Nhân sự','#/ns'],[p.name]])}<h1>${esc(p.name)}</h1><div class="sub">${esc(p.donVi)}</div>
+    const info = r ? nsCols.map(c => r[c] ? `<div>${esc(c)}</div><div>${esc(r[c])}</div>` : '').join('') : `<div>Đơn vị</div><div>${esc(u.ten)}</div>`;
+    return `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Nhân sự',`#/dv/${u.key}/ns`],[p.name]])}<h1>${esc(p.name)}</h1><div class="sub">${esc(u.ten)}</div>
       <div class="cols"><div class="box"><h4>Thông tin</h4><div class="info">${info}</div></div></div>
-      <h2>Thẻ an toàn điện, thẻ ATVSLĐ, chứng nhận huấn luyện</h2>${docTable(p.docs, false)}`;
+      <h2>Thẻ an toàn điện, thẻ ATVSLĐ, chứng nhận huấn luyện</h2>${docTable(u, p.docs, false)}`;
   }
-  function pageTB(){
-    const rows = thietBi.length ? '<div class="tblwrap"><table><thead><tr><th>#</th><th>Thiết bị</th><th>Ngày ghi trên GCN</th></tr></thead><tbody>' +
-      thietBi.map((x,i) => `<tr><td>${i+1}</td><td>${esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
-    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Thiết bị']])}<h1>Thiết bị – Giấy chứng nhận kiểm định / hiệu chuẩn</h1>
-      <div class="sub">Tổng hợp từ thư mục Tài liệu ETSC\\Thiết bị trên OneDrive</div>${rows}<div class="note">Kiểm tra GCN còn hiệu lực trước ngày làm việc tại trạm.</div>`;
-  }
+  const pageDvTB = u => `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Thiết bị']])}<h1>Thiết bị ${esc(u.ten)} – GCN kiểm định, hiệu chuẩn</h1>
+      <div class="sub">Từ thư mục ${esc(u.dir)} trên OneDrive</div>${namesTable(u.tb, 'Thiết bị', 'Ngày ghi trên GCN')}<div class="note">Kiểm tra GCN còn hiệu lực trước ngày làm việc tại trạm.</div>`;
+  const pageDvHS = u => `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Hồ sơ năng lực']])}<h1>Hồ sơ năng lực ${esc(u.ten)}</h1>
+      <div class="sub">Từ thư mục ${esc(u.dir)}</div>${namesTable(u.hoSo.map(x => ({ten: x.raw, ngay: x.mtime})), 'Tài liệu', 'Cập nhật')}<div class="note">Bản PDF lưu trên OneDrive, không đưa lên trang công khai.</div>`;
   function pageDSNS(){
     const t = nsRows.length ? '<div class="tblwrap"><table><thead><tr><th>#</th>' + nsCols.map(c=>`<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
       nsRows.map((r,i) => `<tr><td>${i+1}</td>` + nsCols.map(c=>`<td>${esc(r[c])}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có – điền nhan-su.csv</div></div>';
-    return `${menuBtn}${crumb([['Hồ sơ ETSC'],['Nhân sự đi hiện trường']])}<h1>Nhân sự đi hiện trường</h1><div class="sub">ETSC và MiTEX · từ file nhan-su.csv</div>${t}`;
+    return `${crumb([['Hồ sơ đơn vị thí nghiệm'],['Nhân sự đi hiện trường']])}<h1>Nhân sự đi hiện trường</h1><div class="sub">Từ file nhan-su.csv</div>${t}`;
+  }
+  // --- PTNE cấp nguồn ---
+  const mediaTxt = l => { const n = mediaN(l); return [n.img?`${n.img} ảnh`:'', n.vid?`${n.vid} video`:'', n.doc?`${n.doc} tài liệu`:''].filter(Boolean).join(' · ') || 'chưa có file'; };
+  const noteBox = (txt, id) => txt ? `<div class="box" ${id?`id="${id}"`:''}><h3>Ghi chú</h3><div style="white-space:pre-wrap;font-size:13px">${esc(txt)}</div></div>` : '';
+  function pageCnTinh(pv){
+    return `${crumb([['Lịch trình','#/'],['PTNE cấp nguồn'],[pv.tinh]])}<h1>Sự cố biến áp cấp nguồn – ${esc(pv.tinh)}</h1><div class="sub">PTNE cấp nguồn · Tổng công ty Điện lực miền Nam (SPC) · ${pv.dots.length} đợt làm việc</div>
+      ${pv.dots.slice().sort((a,b) => String(b.ngay).localeCompare(String(a.ngay))).map(d => `<div class="item"><a class="row" href="#/cn/${pv.key}/${d.key}">
+        <div class="r1"><span class="tm2">${esc(d.ngay ? fmtD(d.ngay) : d.dir)}</span><span>${d.tram.length} trạm</span></div>
+        <div class="kh3">${d.tram.map(t => esc(t.dir)).join(' · ') || esc(d.dir)}</div>
+        <div class="tnote2">${mediaTxt(dotFiles(d))}${d.files.length ? ' · 📄 ' + d.files.map(f => esc(f.name)).join(', ') : ''}</div></a></div>`).join('') || '<div class="empty">Chưa có đợt nào</div>'}
+      <div class="note">Thêm đợt mới: tạo thư mục "Sự cố PTNE cấp nguồn\\${esc(pv.tinh)}\\&lt;dd-mm-yyyy&gt;\\&lt;Tên trạm&gt;" và bỏ ảnh, video, biên bản vào.</div>`;
+  }
+  function pageCnDot(pv, d){
+    return `${crumb([['Lịch trình','#/'],['PTNE cấp nguồn'],[pv.tinh,`#/cn/${pv.key}`],[d.ngay ? fmtD(d.ngay) : d.dir]])}
+      <h1>Khảo sát sự cố biến áp cấp nguồn – ${esc(pv.tinh)}</h1>
+      <div class="sub"><span>📅 ${esc(d.ngay ? DOW[toDate(d.ngay).getDay()] + ', ' + fmtD(d.ngay) : d.dir)}</span><span>${d.tram.length} trạm</span><span>${mediaTxt(dotFiles(d))}</span></div>
+      ${d.tram.length ? `<nav class="tabs">${(d.files.length?[['tl','Biên bản']]:[]).concat(d.tram.map(t => ['t'+t.i, t.dir])).map(([k,l]) => `<a href="#" data-sec="${k}">${esc(l)}</a>`).join('')}</nav>` : ''}
+      <div class="cncol">
+      ${noteBox(d.ghiChu)}
+      ${d.files.length ? `<div class="box" id="s-tl"><h3>Biên bản, tài liệu đợt làm việc <small>${d.files.length} file</small></h3>${filesView(d.files)}</div>` : ''}
+      ${d.tram.map(t => `<div class="box" id="s-t${t.i}"><h3><a href="#/cn/${pv.key}/${d.key}/${t.i}" style="color:inherit;text-decoration:none">${esc(t.dir)} ›</a> <small>${mediaTxt(t.files)}</small></h3>
+        ${t.ghiChu ? `<div style="white-space:pre-wrap;font-size:13px;margin-bottom:8px">📝 ${esc(t.ghiChu)}</div>` : ''}${t.files.length ? filesView(t.files) : '<div class="empty">Chưa có file</div>'}</div>`).join('')}
+      </div>`;
+  }
+  function pageCnTram(pv, d, t){
+    return `${crumb([['Lịch trình','#/'],['PTNE cấp nguồn'],[pv.tinh,`#/cn/${pv.key}`],[d.ngay ? fmtD(d.ngay) : d.dir, `#/cn/${pv.key}/${d.key}`],[t.dir]])}
+      <h1>${esc(t.dir)}</h1><div class="sub"><span>${esc(pv.tinh)} · PTNE cấp nguồn</span><span>📅 ${esc(d.ngay ? fmtD(d.ngay) : d.dir)}</span><span>${mediaTxt(t.files)}</span></div>
+      <div class="cncol">${noteBox(t.ghiChu)}
+      <div class="box"><h3>Ảnh, video, tài liệu <small>${t.files.length} file</small></h3>${t.files.length ? filesView(t.files) : '<div class="empty">Chưa có file</div>'}</div>
+      ${d.files.length ? `<div class="box"><h3>Biên bản đợt làm việc <small>${d.files.length}</small></h3>${filesView(d.files)}</div>` : ''}
+      <div class="hint">OneDrive: Sự cố PTNE cấp nguồn\\${esc(pv.tinh)}\\${esc(d.dir)}\\${esc(t.dir)} – thêm file .txt để ghi chú.</div></div>`;
   }
 
   // ---------- Điều hướng (#/...) ----------
@@ -631,10 +718,26 @@
     } else if(parts[0]==='pc'){
       const p = pcs.find(x => x.key===parts[1]);
       if(p){ const lo = parts[2]==='loose', tt = parts[2]==='ttc'; html = tt ? pageTTC(p) : lo ? pageLoose(p) : pagePC(p); sel = tt ? `pc-${p.key}-ttc` : lo ? `pc-${p.key}-loose` : `pc-${p.key}`; }
-    } else if(parts[0]==='ns'){
-      if(parts[1]){ const p = etsc.find(x => x.key===parts[1]); if(p){ html = pagePerson(p); sel = `ns-${p.key}`; } }
-      else { html = pageNS(); sel = 'etsc-ns'; }
-    } else if(parts[0]==='thietbi'){ html = pageTB(); sel = 'etsc-tb'; }
+    } else if(parts[0]==='cn'){
+      const pv = CN.find(x => x.key===parts[1]);
+      if(pv){
+        const d = parts[2] && pv.dots.find(x => x.key===parts[2]);
+        if(d && parts[3] && parts[3] !== 'tl'){ const t = d.tram[+parts[3]]; if(t){ html = pageCnTram(pv, d, t); sel = `cn-${pv.key}-${d.key}-${t.i}`; } }
+        else if(d){ html = pageCnDot(pv, d); sel = parts[3]==='tl' ? `cn-${pv.key}-${d.key}-tl` : `cn-${pv.key}-${d.key}`; if(parts[3]==='tl') scrollTo_ = 'tl'; }
+        else { html = pageCnTinh(pv); sel = `cn-${pv.key}`; }
+      }
+    } else if(parts[0]==='dv' || parts[0]==='ns' || parts[0]==='thietbi'){
+      // #/ns, #/thietbi: đường dẫn cũ -> ETSC
+      const uk = parts[0]==='dv' ? parts[1] : 'ETSC', sub = parts[0]==='dv' ? parts[2] : (parts[0]==='ns' ? 'ns' : 'tb'), pk = parts[0]==='dv' ? parts[3] : parts[1];
+      const u = UNITS.find(x => x.key===uk);
+      if(u){
+        if(sub==='ns' && pk){ const p = u.people.find(x => x.key===pk); if(p){ html = pageDvPerson(u, p); sel = `dv-${u.key}-ns-${p.key}`; } }
+        else if(sub==='ns'){ html = pageDvNS(u); sel = `dv-${u.key}-ns`; }
+        else if(sub==='tb'){ html = pageDvTB(u); sel = `dv-${u.key}-tb`; }
+        else if(sub==='hs'){ html = pageDvHS(u); sel = `dv-${u.key}-hs`; }
+        else { html = pageDv(u); sel = `dv-${u.key}`; }
+      }
+    }
     else if(parts[0]==='dsns'){ html = pageDSNS(); sel = 'ds-ns'; }
     if(!html){ html = pageHome(); sel = 'home'; }
     const h1 = (html.match(/<h1>([\s\S]*?)<\/h1>/) || [,''])[1].replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
@@ -646,25 +749,28 @@
   }
   // ---------- Bộ xem ảnh ----------
   const ov = document.createElement('div'); ov.className = 'lb-ov';
-  ov.innerHTML = `<div class="lb-top"><span class="cnt2"></span><span class="cap"></span><a class="orig" target="_blank">Mở ảnh gốc</a><button class="x">✕ Đóng</button></div>
-    <div class="lb-stage"><button class="lb-nav lb-prev">‹</button><img alt=""><button class="lb-nav lb-next">›</button></div><div class="lb-strip"></div>`;
+  ov.innerHTML = `<div class="lb-top"><span class="cnt2"></span><span class="cap"></span><a class="orig" target="_blank">Mở file gốc</a><button class="x">✕ Đóng</button></div>
+    <div class="lb-stage"><button class="lb-nav lb-prev">‹</button><img alt=""><video controls playsinline style="display:none"></video><button class="lb-nav lb-next">›</button></div><div class="lb-strip"></div>`;
   document.body.appendChild(ov);
-  const ovImg = ov.querySelector('.lb-stage img'), strip = ov.querySelector('.lb-strip');
+  const ovImg = ov.querySelector('.lb-stage img'), ovVid = ov.querySelector('.lb-stage video'), strip = ov.querySelector('.lb-strip');
   let cur = null, ci = 0;
   function show(i){
     ci = (i + cur.length) % cur.length; const x = cur[ci];
-    ovImg.src = url(x.path); ov.querySelector('.cap').textContent = x.name + ' · ' + x.mtime;
+    ovVid.pause();
+    if(x.vid){ ovImg.style.display = 'none'; ovImg.removeAttribute('src'); ovVid.style.display = ''; ovVid.src = url(x.path); }
+    else { ovVid.style.display = 'none'; ovVid.removeAttribute('src'); ovImg.style.display = ''; ovImg.src = url(x.path); }
+    ov.querySelector('.cap').textContent = x.name + ' · ' + x.mtime;
     ov.querySelector('.cnt2').textContent = `${ci+1} / ${cur.length}`; ov.querySelector('.orig').href = url(x.path);
-    strip.querySelectorAll('img').forEach((im,k) => im.classList.toggle('cur', k===ci));
+    strip.querySelectorAll('[data-k]').forEach((im,k) => im.classList.toggle('cur', k===ci));
     const c = strip.children[ci]; if(c) c.scrollIntoView({inline:'center', block:'nearest'});
-    [ci+1, ci-1].forEach(k => { const y = cur[(k+cur.length)%cur.length]; if(y){ const im = new Image(); im.src = url(y.path); } });
+    [ci+1, ci-1].forEach(k => { const y = cur[(k+cur.length)%cur.length]; if(y && y.img){ const im = new Image(); im.src = url(y.path); } });
   }
   function openLB(list, i){
-    cur = list; strip.innerHTML = list.length > 1 ? list.map((x,k) => `<img loading="lazy" data-k="${k}" src="${url(x.path)}">`).join('') : '';
+    cur = list; strip.innerHTML = list.length > 1 ? list.map((x,k) => x.vid ? `<span class="st" data-k="${k}">▶</span>` : `<img loading="lazy" data-k="${k}" src="${url(x.path)}">`).join('') : '';
     ov.querySelectorAll('.lb-nav').forEach(b => b.style.visibility = list.length > 1 ? 'visible' : 'hidden');
     ov.classList.add('on'); show(i);
   }
-  const closeLB = () => { ov.classList.remove('on'); ovImg.src = ''; };
+  const closeLB = () => { ov.classList.remove('on'); ovImg.src = ''; ovVid.pause(); ovVid.removeAttribute('src'); };
   main.addEventListener('click', e => {
     const a = e.target.closest('a.lb'); if(!a || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); openLB(LB[a.dataset.g] || [], +a.dataset.i);
@@ -672,7 +778,7 @@
   ov.querySelector('.lb-prev').onclick = () => show(ci-1);
   ov.querySelector('.lb-next').onclick = () => show(ci+1);
   ov.querySelector('.x').onclick = closeLB;
-  strip.onclick = e => { const im = e.target.closest('img'); if(im) show(+im.dataset.k); };
+  strip.onclick = e => { const im = e.target.closest('[data-k]'); if(im) show(+im.dataset.k); };
   ov.querySelector('.lb-stage').addEventListener('click', e => { if(e.target.classList.contains('lb-stage')) closeLB(); });
   document.addEventListener('keydown', e => {
     if(!ov.classList.contains('on')) return;
