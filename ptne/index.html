@@ -59,6 +59,8 @@
   .flist li{padding:5px 0;border-bottom:1px dashed #eceeec;display:flex;justify-content:space-between;gap:10px;font-size:13px}
   .flist li:last-child{border-bottom:0}
   .fm{color:var(--muted);font-size:11.5px;white-space:nowrap}
+  .odb{display:inline-block;padding:0 6px;border-radius:8px;background:#e8f1fb;color:#1f5fa8;font-size:11px}
+  a.odl{white-space:nowrap}
   td.fm{white-space:normal;word-break:break-all}
   .empty{color:#9aa39e;font-size:12.5px;font-style:italic}
   .hint{color:var(--muted);font-size:11.5px;margin-top:6px;word-break:break-all}
@@ -353,7 +355,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
     let hl = '', han = null, m;
     if((m = raw.match(/(\d{4})-(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1]} → ${m[2].padStart(2,'0')}/${m[3]}`; han = new Date(+m[3], +m[2], 0); }
     else if((m = raw.match(/(\d{1,2})\.(\d{4})\s*$/)) || (m = fd.match(/(\d{1,2})\.(\d{4})\s*$/))){ hl = `${m[1].padStart(2,'0')}/${m[2]}`; }
-    return { loai, key: norm(words.slice(-2).join('')), tenFile: words.join(' '), hl, han, raw };
+    return { loai, key: norm(words.slice(-2).join('')), tenFile: words.join(' '), hl, han, raw, od: x.od };
   }
   const nsRows = arr(D.chung && D.chung.nhanSu && D.chung.nhanSu.rows);
   const nsCols = arr(D.chung && D.chung.nhanSu && D.chung.nhanSu.cols);
@@ -372,7 +374,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
       p.docs.push(d);
     });
     people.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
-    const tb = arr(u.thietBi).map(x => ({ ten: String(x.ten||'').replace(/^\d+\s*[.\-]\s*/,'').replace(/^KĐ\s*-\s*/,'').replace(/^GIAY HIEU CHUAN\s*/i,''), ngay: x.ngay }));
+    const tb = arr(u.thietBi).map(x => ({ ten: String(x.ten||'').replace(/^\d+\s*[.\-]\s*/,'').replace(/^KĐ\s*-\s*/,'').replace(/^GIAY HIEU CHUAN\s*/i,''), ngay: x.ngay, od: x.od }));
     return { ten: u.ten, key: norm(u.ten), dir: u.dir, people, tb, hoSo: arr(u.hoSo) };
   });
   const today = new Date(); today.setHours(0,0,0,0);
@@ -461,11 +463,16 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
     return `<div class="topbar">${isHome ? '' : '<a class="tb-back" href="#/" title="Về lịch trình">‹</a>'}<button class="tb-menu" onclick="document.body.classList.add('side-on')">☰</button><b>${esc(title)}</b></div>`;
   }
   const crumb = parts => `<div class="crumb">${parts.map(([l,h]) => h?`<a href="${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
-  const fileList = list => '<ul class="flist">' + list.map(x => `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>';
+  const OD_TIP = 'Mở trên OneDrive – cần đăng nhập; chưa có quyền thì bấm Yêu cầu quyền truy cập';
+  const odA = (x, txt) => x && x.od ? `<a class="odl" href="${esc(x.od)}" target="_blank" rel="noopener" title="${OD_TIP}" onclick="event.stopPropagation()">${txt}</a>` : '';
+  const fileList = list => '<ul class="flist">' + list.map(x => x.path
+      ? `<li><a href="${url(x.path)}" target="_blank" title="${esc(x.src)}">${esc(x.name)}</a><span class="fm">${kb(x.size)} · ${esc(x.mtime)}</span></li>`
+      : `<li>${x.od ? `<a href="${esc(x.od)}" target="_blank" rel="noopener" title="${OD_TIP}">${esc(x.name)}</a>` : esc(x.name)}<span class="fm"><span class="odb">☁ OneDrive</span> ${kb(x.size)} · ${esc(x.mtime)}</span></li>`).join('') + '</ul>'
+      + (list.some(x => !x.path) ? `<div class="hint">☁ File lớn (> 95 MB) chỉ lưu trên OneDrive: bấm tên file, đăng nhập; nếu chưa có quyền bấm <b>Yêu cầu quyền truy cập</b>.</div>` : '');
   // Nhóm ảnh cho bộ xem ảnh (bấm ảnh -> xem to, ‹ › chuyển ảnh)
   const LB = {}; let lbSeq = 0;
   function filesView(list){
-    const imgs = list.filter(x=>x.img||x.vid), other = list.filter(x=>!x.img&&!x.vid);
+    const imgs = list.filter(x=>(x.img||x.vid)&&x.path), other = list.filter(x=>!((x.img||x.vid)&&x.path));
     const g = 'g' + (++lbSeq); LB[g] = imgs;
     const MAXM = 9;
     const thumb = x => x.vid ? `<video preload="metadata" muted playsinline src="${url(x.path)}#t=0.5"></video><span class="play">▶</span>` : `<img loading="lazy" src="${url(x.path)}" alt="">`;
@@ -476,7 +483,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
   function groupedView(t, list){
     const nd = norm(t.dir), groups = new Map();
     list.forEach(x => {
-      const segs = String(x.path).split('/'); const i = segs.findIndex(s => norm(s) === nd);
+      const segs = String(x.src || x.path).split(/[\\/]/); const i = segs.findIndex(s => norm(s) === nd);
       const sub = i >= 0 ? segs.slice(i+1, -1).join(' / ') : '';
       if(!groups.has(sub)) groups.set(sub, []); groups.get(sub).push(x);
     });
@@ -655,11 +662,11 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
 
   function docTable(u, list, showPerson){
     if(!list.length) return `<div class="box"><div class="empty">Chưa có giấy tờ trong ${esc(u.dir)}</div></div>`;
-    return '<div class="tblwrap"><table><thead><tr>' + (showPerson?'<th>Nhân sự</th>':'') + '<th>Loại giấy</th><th>Thời hạn</th><th>Tình trạng</th><th class="d-only">Tên file</th></tr></thead><tbody>' +
-      list.map(d => `<tr>${showPerson?`<td><a href="#/dv/${u.key}/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td class="fm d-only">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
+    return '<div class="tblwrap"><table><thead><tr>' + (showPerson?'<th>Nhân sự</th>':'') + '<th>Loại giấy</th><th>Thời hạn</th><th>Tình trạng</th><th>Bản scan</th><th class="d-only">Tên file</th></tr></thead><tbody>' +
+      list.map(d => `<tr>${showPerson?`<td><a href="#/dv/${u.key}/ns/${d.p.key}">${esc(d.p.name)}</a></td>`:''}<td>${esc(d.loai)}</td><td>${esc(d.hl)}</td><td>${hanBadge(d)}</td><td>${odA(d,'Mở ↗')}</td><td class="fm d-only">${esc(d.raw)}</td></tr>`).join('') + '</tbody></table></div>';
   }
   const namesTable = (list, c1, c2) => list.length ? '<div class="tblwrap"><table><thead><tr><th>#</th><th>'+c1+'</th><th>'+c2+'</th></tr></thead><tbody>' +
-      list.map((x,i) => `<tr><td>${i+1}</td><td>${esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
+      list.map((x,i) => `<tr><td>${i+1}</td><td>${x.od ? odA(x, esc(x.ten) + ' ↗') : esc(x.ten)}</td><td>${esc(x.ngay)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có</div></div>';
   function pageDv(u){
     const types = ['Thẻ an toàn điện','Thẻ ATVSLĐ','GCN huấn luyện ATLĐ'].map(l => [l, u.people.filter(p => p.docs.some(d => d.loai===l)).length]);
     return `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten]])}<h1>Hồ sơ ${esc(u.ten)}</h1><div class="sub">Tổng hợp từ thư mục ${esc(u.dir)} trên OneDrive</div>
@@ -667,17 +674,17 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
         <a class="box" href="#/dv/${u.key}/ns" style="text-decoration:none;color:inherit"><h3>Nhân sự <small>${u.people.length} người</small></h3>${types.map(([l,n]) => `<div class="note" style="margin:2px 0">${l}: <b>${n}</b></div>`).join('')}</a>
         <a class="box" href="#/dv/${u.key}/tb" style="text-decoration:none;color:inherit"><h3>Thiết bị <small>${u.tb.length} GCN</small></h3><div class="note">${u.tb.slice(0,4).map(x=>esc(x.ten)).join('<br>')}${u.tb.length>4?'<br>…':''}</div></a>
         ${u.hoSo.length ? `<a class="box" href="#/dv/${u.key}/hs" style="text-decoration:none;color:inherit"><h3>Hồ sơ năng lực <small>${u.hoSo.length}</small></h3><div class="note">${u.hoSo.map(x=>esc(x.raw)).join('<br>')}</div></a>` : ''}
-      </div><div class="note" style="margin-top:12px">Bản scan lưu trên OneDrive, không đưa lên trang công khai – trang chỉ hiện tên giấy tờ.</div>`;
+      </div><div class="note" style="margin-top:12px">Bản scan lưu trên OneDrive (không đưa lên trang công khai). Bấm <b>Mở ↗</b> hoặc tên giấy tờ để xem – cần đăng nhập; chưa có quyền thì bấm <b>Yêu cầu quyền truy cập</b>.</div>`;
   }
   function pageDvNS(u){
     const dash = '<span style="color:#c3c9c5">—</span>';
-    const mk = (p, l) => p.docs.some(d => d.loai === l) ? '✓' : dash;
+    const mk = (p, l) => { const d = p.docs.find(d => d.loai === l); return d ? (d.od ? odA(d, '✓ ↗') : '✓') : dash; };
     const sum = u.people.map(p => `<tr class="click" onclick="location.hash='#/dv/${u.key}/ns/${p.key}'"><td>${esc(p.name)}</td><td>${mk(p,'Thẻ an toàn điện')}</td><td>${mk(p,'Thẻ ATVSLĐ')}</td><td>${mk(p,'GCN huấn luyện ATLĐ')}</td></tr>`).join('');
     return `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Nhân sự']])}<h1>Nhân sự ${esc(u.ten)}</h1>
       <div class="sub">${u.people.length} người · từ thư mục ${esc(u.dir)}</div>
       <div class="tblwrap"><table><thead><tr><th>Nhân sự</th><th>Thẻ ATĐ</th><th>Thẻ ATVSLĐ</th><th>GCN huấn luyện</th></tr></thead><tbody>${sum}</tbody></table></div>
       <h2>Tất cả giấy tờ</h2>${docTable(u, u.people.flatMap(p => p.docs.map(d => Object.assign({p}, d))), true)}
-      <div class="note">Bản scan lưu trên OneDrive, không đưa lên trang công khai. Thời hạn đọc từ tên file hoặc tên thư mục (vd "THE ATĐ SWC 10.2026").</div>`;
+      <div class="note">Bấm <b>Mở ↗</b> để xem bản scan trên OneDrive (cần quyền truy cập). Thời hạn đọc từ tên file hoặc tên thư mục (vd "THE ATĐ SWC 10.2026").</div>`;
   }
   function pageDvPerson(u, p){
     const r = p.row;
@@ -687,9 +694,9 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
       <h2>Thẻ an toàn điện, thẻ ATVSLĐ, chứng nhận huấn luyện</h2>${docTable(u, p.docs, false)}`;
   }
   const pageDvTB = u => `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Thiết bị']])}<h1>Thiết bị ${esc(u.ten)} – GCN kiểm định, hiệu chuẩn</h1>
-      <div class="sub">Từ thư mục ${esc(u.dir)} trên OneDrive</div>${namesTable(u.tb, 'Thiết bị', 'Ngày ghi trên GCN')}<div class="note">Kiểm tra GCN còn hiệu lực trước ngày làm việc tại trạm.</div>`;
+      <div class="sub">Từ thư mục ${esc(u.dir)} trên OneDrive</div>${namesTable(u.tb, 'Thiết bị', 'Ngày ghi trên GCN')}<div class="note">Bản scan lưu trên OneDrive (không đưa lên trang công khai). Bấm <b>Mở ↗</b> hoặc tên giấy tờ để xem – cần đăng nhập; chưa có quyền thì bấm <b>Yêu cầu quyền truy cập</b>. Kiểm tra GCN còn hiệu lực trước ngày làm việc tại trạm.</div>`;
   const pageDvHS = u => `${crumb([['Hồ sơ đơn vị thí nghiệm'],[u.ten,`#/dv/${u.key}`],['Hồ sơ năng lực']])}<h1>Hồ sơ năng lực ${esc(u.ten)}</h1>
-      <div class="sub">Từ thư mục ${esc(u.dir)}</div>${namesTable(u.hoSo.map(x => ({ten: x.raw, ngay: x.mtime})), 'Tài liệu', 'Cập nhật')}<div class="note">Bản PDF lưu trên OneDrive, không đưa lên trang công khai.</div>`;
+      <div class="sub">Từ thư mục ${esc(u.dir)}</div>${namesTable(u.hoSo.map(x => ({ten: x.raw, ngay: x.mtime, od: x.od})), 'Tài liệu', 'Cập nhật')}<div class="note">Bản scan lưu trên OneDrive (không đưa lên trang công khai). Bấm <b>Mở ↗</b> hoặc tên giấy tờ để xem – cần đăng nhập; chưa có quyền thì bấm <b>Yêu cầu quyền truy cập</b>.</div>`;
   function pageDSNS(){
     const t = nsRows.length ? '<div class="tblwrap"><table><thead><tr><th>#</th>' + nsCols.map(c=>`<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
       nsRows.map((r,i) => `<tr><td>${i+1}</td>` + nsCols.map(c=>`<td>${esc(r[c])}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="box"><div class="empty">Chưa có – điền nhan-su.csv</div></div>';
