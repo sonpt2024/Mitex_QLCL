@@ -114,6 +114,9 @@
   .tm2{font-weight:600;color:var(--accent);font-size:13px}
   .row.pend .tm2{color:var(--amber)}
   .sc2{font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 7px}
+  .subg+.subg{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .subh{font-size:13px;font-weight:600;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+  .subh small{font-weight:400;color:var(--muted);font-size:12px}
   .cncol{display:flex;flex-direction:column;gap:14px}
   .tg2{font-size:11px;font-weight:600;color:#5b3fa0;background:#efe9fb;border-radius:999px;padding:1px 7px}
   .tg{margin-left:auto;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px}
@@ -469,9 +472,23 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
     return (imgs.length ? '<div class="gal">' + imgs.map((x,i) => `<a class="lb ${i >= MAXM ? 'xtra' : ''}" data-g="${g}" data-i="${i}" href="${url(x.path)}" target="_blank" title="${esc(x.name)}">${thumb(x)}${i === MAXM-1 && imgs.length > MAXM ? `<span class="more">+${imgs.length-MAXM}</span>` : ''}</a>`).join('') + '</div>' : '')
          + (other.length ? `<div style="margin-top:${imgs.length?10:0}px">${fileList(other)}</div>` : '');
   }
+  // Tách theo thư mục con bên trong thư mục trạm (vd "Ảnh khảo sát", "KQ đo PQ")
+  function groupedView(t, list){
+    const nd = norm(t.dir), groups = new Map();
+    list.forEach(x => {
+      const segs = String(x.path).split('/'); const i = segs.findIndex(s => norm(s) === nd);
+      const sub = i >= 0 ? segs.slice(i+1, -1).join(' / ') : '';
+      if(!groups.has(sub)) groups.set(sub, []); groups.get(sub).push(x);
+    });
+    if(groups.size === 1 && groups.has('')) return filesView(list);
+    return [...groups.keys()].sort((a,b) => (a===''?-1:b===''?1:a.localeCompare(b,'vi'))).map(k => {
+      const g = groups.get(k);
+      return `<div class="subg">${k ? `<div class="subh">📁 ${esc(k)} <small>${mediaTxt(g)}</small></div>` : ''}${filesView(g)}</div>`;
+    }).join('');
+  }
   function catBox(t, cat){
     const list = t.f[cat];
-    const body = list.length ? filesView(list) : `<div class="empty">Chưa có file</div><div class="hint">Bỏ file vào OneDrive: ${esc(t.pcDir)}\\${HINT[cat]}\\${esc(t.dir)}</div>`;
+    const body = list.length ? groupedView(t, list) : `<div class="empty">Chưa có file</div><div class="hint">Bỏ file vào OneDrive: ${esc(t.pcDir)}\\${HINT[cat]}\\${esc(t.dir)}</div>`;
     return `<div class="box" id="s-${cat}"><h3>${CAT[cat]} <small>${list.length} file</small></h3>${body}</div>`;
   }
   const logView = list => list.length ? '<ul class="log">' + list.slice().reverse().map(x => `<li><span class="t">${esc(x.t)}${x.nguoi?' · '+esc(x.nguoi):''}</span>${esc(x.nd)}</li>`).join('') + '</ul>' : '<div class="empty">Chưa có ghi chép – thêm vào nhat-ky.csv</div>';
