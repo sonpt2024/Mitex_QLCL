@@ -309,7 +309,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
     return '9999-' + s; };
   const fmtD = s => { const m = String(s||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? `${m[3].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[1]}` : String(s||''); };
   const CAT = { anh:'Ảnh khảo sát ban đầu', sodo:'Sơ đồ 1 sợi trạm & nhánh rẽ', bbks:'Biên bản khảo sát hiện trường, Giấy đăng ký công tác', ketqua:'Kết quả khảo sát (biểu mẫu KQ – EVNHCMC)', khac:'Tài liệu khác', goc:'Bản nháp (thư mục gốc PTNE) – chưa tính hoàn thành' };
-  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác ETSC', ketqua:'KQ Khảo sát', khac:'', goc:'' };
+  const HINT = { anh:'Khảo sát ban đầu\\Hình ảnh', sodo:'Khảo sát ban đầu\\Sơ đồ 1 sợi', bbks:'Phiếu đề nghị công tác', ketqua:'KQ Khảo sát', khac:'', goc:'' };
 
   // ---------- Dữ liệu trạm ----------
   const tram = arr(D.tram).map(t => {
