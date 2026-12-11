@@ -410,7 +410,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
         const nOf = k => k==='nhatky' ? t.nhatKy.length : k==='ghichu' ? t.ghiChu.length : t.f[k].length;
         const sub = SUB.map(([k,l]) => node(`t${t.stt}-${k}`, `#/tram/${t.stt}/${k}`, `<span class="lbl">${l}</span>`, cnt(nOf(k)))).join('');
         const nDone = Object.values(t.done).filter(Boolean).length;
-        return node(`t${t.stt}`, `#/tram/${t.stt}`, `<span class="dot ${t.suco?'red':'grey'}" title="${esc(t.suCo)}"></span><span class="lbl">${String(t.stt).padStart(2,'0')} · ${esc(short(t))}${t.ghiChuText ? ' <span title="'+esc(t.ghiChuText)+'" style="color:#f0c060">⚠</span>' : ''}</span>`,
+        return node(`t${t.stt}`, `#/tram/${t.stt}`, `<span class="dot ${t.suco?'red':'grey'}" title="${esc(t.suCo)}"></span><span class="lbl">${esc(short(t))}${t.ghiChuText ? ' <span title="'+esc(t.ghiChuText)+'" style="color:#f0c060">⚠</span>' : ''}</span>`,
           nDone===3 ? '<span class="ok">✓</span>' : `<span class="cnt">${nDone}/3</span>`, sub);
       }).join('') + (p.loose.length ? node(`pc-${p.key}-loose`, `#/pc/${p.key}/loose`, '<span class="lbl">Chưa xếp vào trạm</span>', cnt(p.loose.length)) : '');
       h += node(`pc-${p.key}`, `#/pc/${p.key}`, `<span class="lbl">${esc(p.pc)}</span>`, cnt(p.tram.length), kids);
@@ -481,9 +481,9 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
   }
   // Tách theo thư mục con bên trong thư mục trạm (vd "Ảnh khảo sát", "KQ đo PQ")
   function groupedView(t, list){
-    const nds = (t.dirs && t.dirs.length ? t.dirs : [t.dir]).map(norm), groups = new Map();
+    const dk = s => norm(String(s||'').replace(/^\s*\d+\s*[-–.]\s*/,'')), nds = (t.dirs && t.dirs.length ? t.dirs : [t.dir]).map(dk), groups = new Map();
     list.forEach(x => {
-      const segs = String(x.src || x.path).split(/[\\/]/); const i = segs.findIndex(s => nds.includes(norm(s)));
+      const segs = String(x.src || x.path).split(/[\\/]/); const i = segs.findIndex(s => nds.includes(dk(s)));
       const sub = i >= 0 ? segs.slice(i+1, -1).join(' / ') : '';
       if(!groups.has(sub)) groups.set(sub, []); groups.get(sub).push(x);
     });
@@ -506,8 +506,8 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
   const sucoText = t => t.suco ? 'Đã xảy ra sự cố' + (ngaySC(t) ? ' ngày ' + ngaySC(t) : '') + (t.phaHong ? ' – pha ' + String(t.phaHong).replace(/^pha\s*/i,'') : '') : (t.suCo||'');
   const sucoBadge = t => `<span class="badge ${t.suco?'b-suco':'b-ok'}">${esc(sucoText(t))}</span>`;
   const lastNote = t => t.ghiChu.slice().sort((a,b) => String(b.ngay).localeCompare(String(a.ngay)))[0];
-  const tramTable = list => '<div class="m-only">' + list.map(t => `<div class="item">${schedCard(t, {pend: PEND_RE.test(t.ghiChuText||'')})}</div>`).join('') + '</div><div class="tblwrap d-only"><table><thead><tr><th>STT</th><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
-    list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${t.stt}</td><td>${esc(t.khachHang)}${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}${lastNote(t) ? `<div class="tnote2">📝 ${esc(fmtD(lastNote(t).ngay))} · ${esc(lastNote(t).tieuDe)}</div>` : ''}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
+  const tramTable = list => '<div class="m-only">' + list.map(t => `<div class="item">${schedCard(t, {pend: PEND_RE.test(t.ghiChuText||'')})}</div>`).join('') + '</div><div class="tblwrap d-only"><table><thead><tr><th>Khách hàng</th><th>PC</th><th>Thời gian</th><th>Tình trạng TU</th><th>Tiến độ hồ sơ</th></tr></thead><tbody>' +
+    list.map(t => `<tr class="click" onclick="location.hash='#/tram/${t.stt}'"><td>${esc(t.khachHang)}${t.ghiChuText ? `<div class="tnote">⚠ ${esc(t.ghiChuText)}</div>` : ''}${lastNote(t) ? `<div class="tnote2">📝 ${esc(fmtD(lastNote(t).ngay))} · ${esc(lastNote(t).tieuDe)}</div>` : ''}</td><td>${esc(t.pc)}</td><td>${esc(t.thoiGian)}</td><td>${sucoBadge(t)}</td><td>${steps(t)}</td></tr>`).join('') + '</tbody></table></div>';
 
   // ---------- Các trang ----------
   // ===== Lịch trình làm việc =====
@@ -650,7 +650,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
       .filter(r=>r[1]).map(([k,v]) => `<div>${k}</div><div>${v}</div>`).join('');
     const left = `<div class="box" id="s-info"><h3>Thông tin trạm</h3><div class="info">${info}</div></div>
       ${catBox(t,'sodo')}${catBox(t,'anh')}${catBox(t,'bbks')}${catBox(t,'ketqua')}${t.f.khac.length?catBox(t,'khac'):''}${t.f.goc.length?catBox(t,'goc'):''}`;
-    const cr = [['Lịch trình','#/'],[t.pc,`#/pc/${p.key}`],[`${t.stt} · ${short(t)}`]];
+    const cr = [['Lịch trình','#/'],[t.pc,`#/pc/${p.key}`],[short(t)]];
     return `${menuBtn}${crumb(cr)}<h1>${esc(t.khachHang)}</h1>
       <div class="sub"><span>${esc(t.pc)}</span><span>🕗 ${esc(t.thoiGian)}</span>${sucoBadge(t)}<span>${steps(t)}</span></div>
       ${t.ghiChuText ? `<div class="alert">⚠ ${esc(t.ghiChuText)}</div>` : ''}
@@ -768,7 +768,7 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
     if(!html){ html = pageHome(); sel = 'home'; }
     const h1 = (html.match(/<h1>([\s\S]*?)<\/h1>/) || [,''])[1].replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
     const isHome = sel === 'home';
-    const tTitle = isHome ? 'Lịch trình làm việc' : (parts[0]==='tram' ? (tram.find(x => String(x.stt)===parts[1]) ? `${parts[1]} · ${short(tram.find(x => String(x.stt)===parts[1]))}` : h1) : h1);
+    const tTitle = isHome ? 'Lịch trình làm việc' : (parts[0]==='tram' ? (tram.find(x => String(x.stt)===parts[1]) ? short(tram.find(x => String(x.stt)===parts[1])) : h1) : h1);
     main.innerHTML = topbar(tTitle, isHome) + html; main.scrollTop = 0; window.scrollTo(0,0);
     select(sel);
     if(scrollTo_){ const el = document.getElementById('s-'+scrollTo_); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('flash'); } }
