@@ -481,9 +481,9 @@ document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script
   }
   // Tách theo thư mục con bên trong thư mục trạm (vd "Ảnh khảo sát", "KQ đo PQ")
   function groupedView(t, list){
-    const nd = norm(t.dir), groups = new Map();
+    const nds = (t.dirs && t.dirs.length ? t.dirs : [t.dir]).map(norm), groups = new Map();
     list.forEach(x => {
-      const segs = String(x.src || x.path).split(/[\\/]/); const i = segs.findIndex(s => norm(s) === nd);
+      const segs = String(x.src || x.path).split(/[\\/]/); const i = segs.findIndex(s => nds.includes(norm(s)));
       const sub = i >= 0 ? segs.slice(i+1, -1).join(' / ') : '';
       if(!groups.has(sub)) groups.set(sub, []); groups.get(sub).push(x);
     });
